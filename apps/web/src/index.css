@@ -17,6 +17,9 @@
   --color-bot: var(--status-bot);
   --color-agent: var(--status-agent);
   --color-closed: var(--status-closed);
+  --color-online: var(--status-online);
+  --color-error: var(--status-error);
+  --color-overlay: var(--overlay-backdrop);
   --font-sans: var(--font-primary);
   --radius-base: var(--radius);
 }
