@@ -3,6 +3,7 @@ import AppShell from './components/AppShell.jsx';
 import { LocaleProvider } from './context/LocaleContext.jsx';
 import { ThemeProvider } from './context/ThemeContext.jsx';
 import AuthPage from './pages/AuthPage.jsx';
+import InboxPage from './pages/InboxPage.jsx';
 import ShellHome from './pages/ShellHome.jsx';
 
 // Foundation preview router: auth by default, app shell at #/app.
@@ -22,8 +23,16 @@ function FoundationPreview() {
 
   if (route === 'app') {
     return (
-      <AppShell activeSection={section} onNavigate={setSection}>
-        <ShellHome section={section} />
+      <AppShell
+        activeSection={section}
+        onNavigate={setSection}
+        fillViewport={section === 'inbox'}
+      >
+        {section === 'inbox' ? (
+          <InboxPage onNavigate={setSection} />
+        ) : (
+          <ShellHome section={section} />
+        )}
       </AppShell>
     );
   }
