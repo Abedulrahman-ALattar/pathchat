@@ -46,6 +46,12 @@ button:not(:disabled) {
   cursor: pointer;
 }
 
+/* The inbox search uses a custom clear button; hide the native one. */
+input[type='search']::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
 ::selection {
   background-color: var(--accent-gold);
   color: var(--accent-gold-ink);

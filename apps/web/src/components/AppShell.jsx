@@ -110,12 +110,23 @@ function MobileNav({ activeSection, onNavigate }) {
   );
 }
 
-export default function AppShell({ activeSection = 'inbox', onNavigate, children }) {
+export default function AppShell({
+  activeSection = 'inbox',
+  onNavigate,
+  fillViewport = false,
+  children,
+}) {
+  // Inbox locks the shell to the viewport so only its list and transcript scroll;
+  // other sections keep normal document scroll.
   return (
-    <div className="min-h-dvh bg-canvas text-ink">
+    <div className={`${fillViewport ? 'h-dvh overflow-hidden' : 'min-h-dvh'} bg-canvas text-ink`}>
       <Sidebar activeSection={activeSection} onNavigate={onNavigate} />
 
-      <div className="flex min-h-dvh flex-col md:ms-60">
+      <div
+        className={`flex flex-col md:ms-60 ${
+          fillViewport ? 'h-dvh min-h-0' : 'min-h-dvh'
+        }`}
+      >
         <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-3 border-b border-line bg-surface px-4 sm:px-6">
           <div className="md:hidden">
             <BrandLockup compact />
@@ -129,7 +140,11 @@ export default function AppShell({ activeSection = 'inbox', onNavigate, children
 
         <MobileNav activeSection={activeSection} onNavigate={onNavigate} />
 
-        <main className="flex flex-1 flex-col">{children}</main>
+        <main
+          className={`flex flex-1 flex-col ${fillViewport ? 'min-h-0 overflow-hidden' : ''}`}
+        >
+          {children}
+        </main>
       </div>
     </div>
   );

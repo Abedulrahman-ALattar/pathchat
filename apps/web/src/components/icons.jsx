@@ -190,6 +190,86 @@ export function WorkspaceIcon(props) {
   );
 }
 
+export function WhatsAppIcon(props) {
+  return (
+    <Svg {...props}>
+      <path d="M20 11.5a7.5 7.5 0 0 1-11 6.6L4.5 19.5l1.4-4.4A7.5 7.5 0 1 1 20 11.5Z" />
+      <path d="M10 9.2c0 2.8 2.2 5 5 5l.7-1.3-1.6-.8-.9.5a3.4 3.4 0 0 1-1.6-1.6l.4-.9-.7-1.6L10 9.2Z" />
+    </Svg>
+  );
+}
+
+export function TelegramIcon(props) {
+  return (
+    <Svg {...props}>
+      <path d="M21 3 3 10.5l6.3 2.3L12 19l3.2-5.3L21 3Z" />
+      <path d="m9.3 12.8 11.7-9.8" />
+    </Svg>
+  );
+}
+
+export function SearchIcon(props) {
+  return (
+    <Svg {...props}>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="m16 16 4.5 4.5" />
+    </Svg>
+  );
+}
+
+export function BackIcon(props) {
+  return (
+    <Svg directional {...props}>
+      <path d="M19 12H5" />
+      <path d="m11 6-6 6 6 6" />
+    </Svg>
+  );
+}
+
+export function SendIcon(props) {
+  return (
+    <Svg directional {...props}>
+      <path d="M21 3 3 10.8l6.6 2.7L12.4 20 21 3Z" />
+      <path d="m9.6 13.5 11.4-10.5" />
+    </Svg>
+  );
+}
+
+export function XIcon(props) {
+  return (
+    <Svg {...props}>
+      <path d="M6 6l12 12M18 6 6 18" />
+    </Svg>
+  );
+}
+
+export function RetryIcon(props) {
+  return (
+    <Svg {...props}>
+      <path d="M20 11a8 8 0 1 0-2.4 6" />
+      <path d="M20 5v6h-6" />
+    </Svg>
+  );
+}
+
+export function AlertIcon(props) {
+  return (
+    <Svg {...props}>
+      <path d="M12 3.5 2.8 19.5h18.4L12 3.5Z" />
+      <path d="M12 9.5v4.5M12 17h.01" />
+    </Svg>
+  );
+}
+
+export function MessageIcon(props) {
+  return (
+    <Svg {...props}>
+      <path d="M20.5 11.5a8 8 0 0 1-11.6 7.1L4 20l1.5-4.7A8 8 0 1 1 20.5 11.5Z" />
+      <path d="M8.5 10.5h7M8.5 14h4.5" />
+    </Svg>
+  );
+}
+
 export function GoogleIcon({ className = 'size-[18px]' }) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={`shrink-0 ${className}`}>
