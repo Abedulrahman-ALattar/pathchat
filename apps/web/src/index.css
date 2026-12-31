@@ -1,6 +1,60 @@
+@import "./styles/tokens.css";
 @import "tailwindcss";
 
+/* Map semantic tokens to Tailwind utilities (bg-surface, text-ink, ...).
+   `inline` keeps the var() reference so theme switches apply at runtime. */
+@theme inline {
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-elevated: var(--bg-elevated);
+  --color-line: var(--border-subtle);
+  --color-line-input: var(--border-input);
+  --color-ink: var(--text-primary);
+  --color-muted: var(--text-secondary);
+  --color-gold: var(--accent-gold);
+  --color-gold-ink: var(--accent-gold-ink);
+  --color-waiting: var(--status-waiting);
+  --color-bot: var(--status-bot);
+  --color-agent: var(--status-agent);
+  --color-closed: var(--status-closed);
+  --font-sans: var(--font-primary);
+  --radius-base: var(--radius);
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
 body {
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", sans-serif;
-  -webkit-font-smoothing: antialiased;
+  margin: 0;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-primary);
+  line-height: 1.6;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+::selection {
+  background-color: var(--accent-gold);
+  color: var(--accent-gold-ink);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
