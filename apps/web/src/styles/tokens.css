@@ -17,6 +17,9 @@
   --status-bot: #7ea6f4;
   --status-agent: #5fc4a0;
   --status-closed: #a7b0bf;
+  --status-online: #10b981;
+  --status-error: #ef4444;
+  --overlay-backdrop: rgba(5, 7, 11, 0.72);
 
   --radius: 10px;
   --font-primary: 'IBM Plex Sans Arabic', 'Inter', ui-sans-serif, system-ui, sans-serif;
@@ -39,6 +42,9 @@
   --status-bot: #2f5fc4;
   --status-agent: #18794e;
   --status-closed: #566072;
+  --status-online: #0f7a55;
+  --status-error: #b42318;
+  --overlay-backdrop: rgba(15, 18, 24, 0.45);
 }
 
 html {

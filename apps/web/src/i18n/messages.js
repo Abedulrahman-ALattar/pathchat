@@ -159,6 +159,96 @@ export const messages = {
         body: 'حدث خطأ أثناء جلب صندوق الوارد. حاول مرة أخرى.',
       },
     },
+    channels: {
+      title: 'القنوات',
+      subtitle: 'اربط واتساب وتيليجرام وتابع صحة الاتصال من مكان واحد.',
+      listLabel: 'قنوات مساحة العمل',
+      status: {
+        connected: 'متصلة',
+        disconnected: 'غير متصلة',
+        error: 'خطأ',
+      },
+      types: {
+        whatsapp: 'واتساب',
+        telegram: 'تيليجرام',
+      },
+      labels: {
+        account: 'الحساب',
+        connectedAt: 'متصل منذ',
+        lastChecked: 'آخر فحص',
+        disconnectedBody: 'لم يتم ربط هذه القناة بعد. اربطها لتبدأ باستقبال المحادثات.',
+      },
+      actions: {
+        connect: 'ربط القناة',
+        retry: 'إعادة المحاولة',
+        test: 'فحص الاتصال',
+        testing: 'جارٍ الفحص...',
+        disconnect: 'فصل القناة',
+        disconnecting: 'جارٍ الفصل...',
+        connecting: 'جارٍ الربط...',
+        cancel: 'إلغاء',
+        close: 'إغلاق',
+        dismiss: 'إغلاق الإشعار',
+        connectWhatsapp: 'ربط واتساب',
+        connectTelegram: 'ربط تيليجرام',
+      },
+      feedback: {
+        connected: 'تم ربط القناة بنجاح.',
+        disconnected: 'تم فصل القناة.',
+        testSuccess: 'الاتصال يعمل بشكل سليم.',
+        testFailed: 'فشل فحص الاتصال:',
+        actionFailed: 'حدث خطأ ما. حاول مرة أخرى.',
+      },
+      errorReasons: {
+        tokenRejected: 'رفض تيليجرام رمز البوت. تحقق من الرمز وأعد المحاولة.',
+        credentialsRejected:
+          'رفض واتساب معرّف رقم الهاتف أو رمز الوصول. تحقق من القيمتين وأعد المحاولة.',
+        connectionFailed: 'تعذّر الاتصال بمزوّد القناة. حاول مرة أخرى.',
+      },
+      loading: 'جارٍ تحميل القنوات...',
+      error: {
+        title: 'تعذّر تحميل القنوات',
+        body: 'حدث خطأ أثناء جلب قنوات مساحة العمل. حاول مرة أخرى.',
+      },
+      empty: {
+        title: 'لا توجد قنوات متصلة بعد',
+        body: 'اربط واتساب أو تيليجرام لتبدأ باستقبال محادثات العملاء والرد عليها.',
+      },
+      connect: {
+        title: {
+          whatsapp: 'ربط واتساب',
+          telegram: 'ربط تيليجرام',
+        },
+        description: {
+          whatsapp: 'أدخل معرّف رقم الهاتف ورمز الوصول لربط واتساب للأعمال.',
+          telegram: 'أدخل رمز بوت تيليجرام لربط البوت واستقبال المحادثات.',
+        },
+        fields: {
+          phoneNumberId: 'معرّف رقم الهاتف',
+          phoneNumberIdPlaceholder: '123456789012345',
+          accessToken: 'رمز الوصول',
+          accessTokenPlaceholder: 'أدخل رمز وصول واتساب للأعمال',
+          botToken: 'رمز البوت',
+          botTokenPlaceholder: '123456789:AA...',
+        },
+        hints: {
+          phoneNumberId: 'تجده في إعدادات واتساب للأعمال داخل Meta.',
+          accessToken: 'أنشئ رمز وصول دائم من تطبيق Meta.',
+          botToken: 'أنشئ بوتًا عبر @BotFather وانسخ الرمز.',
+          privacy: 'تُستخدم الرموز للتحقق من الاتصال فقط ولا تُحفظ في المتصفح.',
+        },
+        validation: {
+          required: 'هذا الحقل مطلوب.',
+        },
+      },
+      disconnect: {
+        title: {
+          whatsapp: 'فصل واتساب',
+          telegram: 'فصل تيليجرام',
+        },
+        body: 'لن يتمكن العملاء من الوصول إليك عبر هذه القناة حتى تعيد ربطها.',
+      },
+    },
   },
 
   en: {
@@ -311,6 +401,97 @@ export const messages = {
       error: {
         title: "Couldn't load conversations",
         body: 'Something went wrong while loading the inbox. Please try again.',
+      },
+    },
+    channels: {
+      title: 'Channels',
+      subtitle: 'Connect WhatsApp and Telegram and keep an eye on connection health in one place.',
+      listLabel: 'Workspace channels',
+      status: {
+        connected: 'Connected',
+        disconnected: 'Disconnected',
+        error: 'Error',
+      },
+      types: {
+        whatsapp: 'WhatsApp',
+        telegram: 'Telegram',
+      },
+      labels: {
+        account: 'Account',
+        connectedAt: 'Connected since',
+        lastChecked: 'Last checked',
+        disconnectedBody:
+          'This channel is not connected yet. Connect it to start receiving conversations.',
+      },
+      actions: {
+        connect: 'Connect',
+        retry: 'Retry',
+        test: 'Test connection',
+        testing: 'Testing...',
+        disconnect: 'Disconnect',
+        disconnecting: 'Disconnecting...',
+        connecting: 'Connecting...',
+        cancel: 'Cancel',
+        close: 'Close',
+        dismiss: 'Dismiss notification',
+        connectWhatsapp: 'Connect WhatsApp',
+        connectTelegram: 'Connect Telegram',
+      },
+      feedback: {
+        connected: 'Channel connected.',
+        disconnected: 'Channel disconnected.',
+        testSuccess: 'Connection is working.',
+        testFailed: 'Connection test failed:',
+        actionFailed: 'Something went wrong. Please try again.',
+      },
+      errorReasons: {
+        tokenRejected: 'Telegram rejected the bot token. Check the token and try again.',
+        credentialsRejected:
+          'WhatsApp rejected the phone number ID or access token. Check both values and try again.',
+        connectionFailed: 'Could not connect to the channel provider. Please try again.',
+      },
+      loading: 'Loading channels...',
+      error: {
+        title: "Couldn't load channels",
+        body: 'Something went wrong while loading workspace channels. Please try again.',
+      },
+      empty: {
+        title: 'No channels connected yet',
+        body: 'Connect WhatsApp or Telegram to start receiving and replying to customer conversations.',
+      },
+      connect: {
+        title: {
+          whatsapp: 'Connect WhatsApp',
+          telegram: 'Connect Telegram',
+        },
+        description: {
+          whatsapp: 'Enter your phone number ID and access token to connect WhatsApp Business.',
+          telegram: 'Enter your Telegram bot token to connect the bot and receive conversations.',
+        },
+        fields: {
+          phoneNumberId: 'Phone number ID',
+          phoneNumberIdPlaceholder: '123456789012345',
+          accessToken: 'Access token',
+          accessTokenPlaceholder: 'Enter your WhatsApp Business access token',
+          botToken: 'Bot token',
+          botTokenPlaceholder: '123456789:AA...',
+        },
+        hints: {
+          phoneNumberId: 'Find it in your WhatsApp Business settings in Meta.',
+          accessToken: 'Create a permanent access token from your Meta app.',
+          botToken: 'Create a bot with @BotFather and copy the token.',
+          privacy: 'Tokens are used only to verify the connection and are not saved in the browser.',
+        },
+        validation: {
+          required: 'This field is required.',
+        },
+      },
+      disconnect: {
+        title: {
+          whatsapp: 'Disconnect WhatsApp',
+          telegram: 'Disconnect Telegram',
+        },
+        body: "Customers won't be able to reach you on this channel until you reconnect it.",
       },
     },
   },

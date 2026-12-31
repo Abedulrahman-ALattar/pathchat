@@ -270,6 +270,31 @@ export function MessageIcon(props) {
   );
 }
 
+export function CheckIcon(props) {
+  return (
+    <Svg {...props}>
+      <path d="m5 12.5 4.2 4.2L19 7" />
+    </Svg>
+  );
+}
+
+export function ActivityIcon(props) {
+  return (
+    <Svg {...props}>
+      <path d="M3 12h4l2.2-5.5 4.2 11L15.5 12H21" />
+    </Svg>
+  );
+}
+
+export function PowerIcon(props) {
+  return (
+    <Svg {...props}>
+      <path d="M12 3v8" />
+      <path d="M6.7 6.7a7.5 7.5 0 1 0 10.6 0" />
+    </Svg>
+  );
+}
+
 export function GoogleIcon({ className = 'size-[18px]' }) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={`shrink-0 ${className}`}>
