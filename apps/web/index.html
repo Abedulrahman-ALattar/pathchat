@@ -1,9 +1,34 @@
 <!doctype html>
-<html lang="en" dir="ltr">
+<html lang="ar" dir="rtl">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Path Chat</title>
+    <meta name="theme-color" content="#0F1218" />
+    <title>مسار تشات</title>
+    <script>
+      // Apply the saved theme and language before first paint to avoid a flash.
+      try {
+        if (localStorage.getItem('path-chat-theme') === 'light') {
+          document.documentElement.dataset.theme = 'light';
+        }
+        if (localStorage.getItem('path-chat-locale') === 'en') {
+          document.documentElement.lang = 'en';
+          document.documentElement.dir = 'ltr';
+          document.title = 'Path Chat';
+        }
+      } catch (error) {
+        // Defaults in index.html and tokens.css still apply.
+      }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Non-blocking font load; tokens.css falls back to system fonts until ready. -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap"
+      rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
+    />
   </head>
   <body>
     <div id="root"></div>
