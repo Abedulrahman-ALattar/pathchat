@@ -134,7 +134,7 @@ export default function FlowToolbar({
             <button
               type="button"
               onClick={onDismissFeedback}
-              aria-label={t.flow.validation.dismiss}
+              aria-label={t.flow.feedback.dismiss}
               className="inline-flex size-6 shrink-0 items-center justify-center rounded-md transition-colors hover:bg-surface/60"
             >
               <XIcon className="size-3.5" />

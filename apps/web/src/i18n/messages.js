@@ -268,6 +268,7 @@ export const messages = {
         unsaved: 'تغييرات غير محفوظة',
         saving: 'جارٍ حفظ المسودة...',
         publishing: 'جارٍ نشر المسار...',
+        dismiss: 'إغلاق الرسالة',
       },
       palette: {
         label: 'إضافة عقدة',
@@ -618,6 +619,7 @@ export const messages = {
         unsaved: 'Unsaved changes',
         saving: 'Saving draft...',
         publishing: 'Publishing flow...',
+        dismiss: 'Dismiss message',
       },
       palette: {
         label: 'Add node',
