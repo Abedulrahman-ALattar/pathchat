@@ -56,7 +56,7 @@ export default function FlowToolbar({
                   : t.flow.toolbar.draft}
               </span>
               {dirty ? (
-                <span className="text-[11px] leading-4 text-waiting">
+                <span className="text-[11px] leading-4 text-muted">
                   {t.flow.feedback.unsaved}
                 </span>
               ) : null}
@@ -72,8 +72,8 @@ export default function FlowToolbar({
               aria-expanded={validationOpen}
               className={`inline-flex h-9 items-center gap-1.5 rounded-base border px-2.5 text-[12px] font-medium transition-colors ${
                 validationOpen
-                  ? 'border-waiting/40 bg-waiting/10 text-waiting'
-                  : 'border-line bg-surface text-muted hover:border-waiting/40 hover:text-waiting'
+                  ? 'border-error/40 bg-error/10 text-error'
+                  : 'border-line bg-surface text-muted hover:border-error/40 hover:text-error'
               }`}
             >
               <AlertIcon className="size-4 shrink-0" />
