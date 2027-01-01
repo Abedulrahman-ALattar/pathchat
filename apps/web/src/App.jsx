@@ -4,6 +4,7 @@ import { LocaleProvider } from './context/LocaleContext.jsx';
 import { ThemeProvider } from './context/ThemeContext.jsx';
 import AuthPage from './pages/AuthPage.jsx';
 import ChannelsPage from './pages/ChannelsPage.jsx';
+import FlowPage from './pages/FlowPage.jsx';
 import InboxPage from './pages/InboxPage.jsx';
 import ShellHome from './pages/ShellHome.jsx';
 
@@ -33,7 +34,8 @@ function readSectionFromHash() {
     return 'channels';
   }
 
-  const section = params.get('section');
+  const rawSection = params.get('section');
+  const section = rawSection === 'flow' ? 'flows' : rawSection;
   return SECTION_KEYS.has(section) ? section : 'inbox';
 }
 
@@ -95,10 +97,12 @@ function FoundationPreview() {
       <AppShell
         activeSection={section}
         onNavigate={handleNavigate}
-        fillViewport={section === 'inbox'}
+        fillViewport={section === 'inbox' || section === 'flows'}
       >
         {section === 'inbox' ? (
           <InboxPage onNavigate={handleNavigate} />
+        ) : section === 'flows' ? (
+          <FlowPage />
         ) : section === 'channels' ? (
           <ChannelsPage />
         ) : (

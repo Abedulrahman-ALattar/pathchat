@@ -1,0 +1,116 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ReactFlowProvider } from '@xyflow/react';
+import { useLocale } from '../context/LocaleContext.jsx';
+import { useFlowBuilder } from '../flow-builder/useFlowBuilder.js';
+import { validateFlow } from '../flow-builder/validation.js';
+import FlowToolbar from '../flow-builder/FlowToolbar.jsx';
+import FlowCanvas from '../flow-builder/FlowCanvas.jsx';
+import NodeInspector from '../flow-builder/NodeInspector.jsx';
+import TestChatModal from '../flow-builder/TestChatModal.jsx';
+import ValidationPanel from '../flow-builder/ValidationPanel.jsx';
+
+function FlowWorkspace() {
+  const { t } = useLocale();
+  const flow = useFlowBuilder();
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [validationOpen, setValidationOpen] = useState(false);
+  const [focusRequest, setFocusRequest] = useState(null);
+  const focusCounterRef = useRef(0);
+
+  const issues = useMemo(() => validateFlow(flow.nodes, flow.edges), [flow.nodes, flow.edges]);
+  const selectedNode = useMemo(
+    () => flow.nodes.find((node) => node.selected) ?? null,
+    [flow.nodes],
+  );
+  const graph = useMemo(() => ({ nodes: flow.nodes, edges: flow.edges }), [flow.nodes, flow.edges]);
+
+  useEffect(() => {
+    if (issues.length === 0) {
+      setValidationOpen(false);
+    }
+  }, [issues.length]);
+
+  async function handleSaveDraft() {
+    await flow.saveDraft();
+  }
+
+  async function handlePublish() {
+    if (issues.length > 0) {
+      setValidationOpen(true);
+      return;
+    }
+
+    await flow.publishFlow();
+  }
+
+  function handleFocusNode(nodeId) {
+    flow.selectNode(nodeId);
+    focusCounterRef.current += 1;
+    setFocusRequest({ nodeId, token: focusCounterRef.current });
+  }
+
+  const showValidation = validationOpen && issues.length > 0;
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col bg-canvas">
+      <FlowToolbar
+        name={flow.name}
+        published={flow.published}
+        dirty={flow.dirty}
+        busy={flow.busy}
+        feedback={flow.feedback}
+        issueCount={issues.length}
+        validationOpen={showValidation}
+        onTestChat={() => setPreviewOpen(true)}
+        onSaveDraft={handleSaveDraft}
+        onPublish={handlePublish}
+        onToggleValidation={() => setValidationOpen((open) => !open)}
+        onDismissFeedback={flow.dismissFeedback}
+      />
+
+      {showValidation ? (
+        <ValidationPanel
+          issues={issues}
+          nodes={flow.nodes}
+          onFocusNode={handleFocusNode}
+          onClose={() => setValidationOpen(false)}
+        />
+      ) : null}
+
+      <div className="relative flex min-h-0 flex-1">
+        <FlowCanvas
+          nodes={flow.nodes}
+          edges={flow.edges}
+          onNodesChange={flow.onNodesChange}
+          onEdgesChange={flow.onEdgesChange}
+          onConnect={flow.connect}
+          onAddNode={flow.addNode}
+          focusRequest={focusRequest}
+        />
+
+        {selectedNode ? (
+          <div className="absolute inset-y-0 end-0 z-30 flex w-[min(320px,100%)] shadow-2xl lg:static lg:z-auto lg:w-auto lg:shadow-none">
+            <NodeInspector
+              node={selectedNode}
+              onChange={flow.updateNodeData}
+              onDelete={flow.deleteNode}
+              onClose={() => flow.selectNode(null)}
+            />
+          </div>
+        ) : null}
+      </div>
+
+      {previewOpen ? (
+        <TestChatModal graph={graph} onClose={() => setPreviewOpen(false)} />
+      ) : null}
+    </div>
+  );
+}
+
+export default function FlowPage() {
+  return (
+    <ReactFlowProvider>
+      <FlowWorkspace />
+    </ReactFlowProvider>
+  );
+}

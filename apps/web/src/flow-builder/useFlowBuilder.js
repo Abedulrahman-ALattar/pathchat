@@ -150,6 +150,10 @@ export function useFlowBuilder() {
     );
   }, []);
 
+  const dismissFeedback = useCallback(() => {
+    setFeedback(null);
+  }, []);
+
   const saveDraft = useCallback(async () => {
     if (busyRef.current) {
       return { ok: false };
@@ -228,6 +232,7 @@ export function useFlowBuilder() {
     updateNodeData,
     deleteNode,
     selectNode,
+    dismissFeedback,
     saveDraft,
     publishFlow,
   };
