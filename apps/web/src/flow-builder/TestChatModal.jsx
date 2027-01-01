@@ -168,6 +168,7 @@ export default function TestChatModal({ graph, onClose }) {
                   className={`flex ${isCustomer ? 'justify-end' : 'justify-start'}`}
                 >
                   <p
+                    dir="auto"
                     className={`max-w-[82%] whitespace-pre-wrap break-words px-3 py-2 text-[13px] leading-5 ${
                       isCustomer
                         ? 'chat-bubble--customer rounded-2xl rounded-ee-md bg-gold text-gold-ink'

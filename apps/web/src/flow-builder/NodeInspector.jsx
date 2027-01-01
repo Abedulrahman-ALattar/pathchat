@@ -73,6 +73,7 @@ export default function NodeInspector({ node, onChange, onDelete, onClose }) {
             <input
               id={fieldId('keyword')}
               type="text"
+              dir="auto"
               value={data.keyword ?? ''}
               onChange={(event) => update({ keyword: event.target.value })}
               placeholder={t.flow.inspector.fields.keywordPlaceholder}
@@ -96,6 +97,7 @@ export default function NodeInspector({ node, onChange, onDelete, onClose }) {
               <textarea
                 id={fieldId('text')}
                 rows={3}
+                dir="auto"
                 value={data.text ?? ''}
                 onChange={(event) => update({ text: event.target.value })}
                 placeholder={t.flow.inspector.fields.messageTextPlaceholder}
@@ -116,6 +118,7 @@ export default function NodeInspector({ node, onChange, onDelete, onClose }) {
                   <li key={index} className="flex items-center gap-1.5">
                     <input
                       type="text"
+                      dir="auto"
                       value={button}
                       aria-label={formatTemplate(t.flow.inspector.fields.buttonLabel, {
                         number: index + 1,
@@ -169,6 +172,7 @@ export default function NodeInspector({ node, onChange, onDelete, onClose }) {
             <textarea
               id={fieldId('question')}
               rows={3}
+              dir="auto"
               value={data.question ?? ''}
               onChange={(event) => update({ question: event.target.value })}
               placeholder={t.flow.inspector.fields.conditionQuestionPlaceholder}
@@ -191,6 +195,7 @@ export default function NodeInspector({ node, onChange, onDelete, onClose }) {
             <textarea
               id={fieldId('note')}
               rows={3}
+              dir="auto"
               value={data.note ?? ''}
               onChange={(event) => update({ note: event.target.value })}
               placeholder={t.flow.inspector.fields.handoverNotePlaceholder}
