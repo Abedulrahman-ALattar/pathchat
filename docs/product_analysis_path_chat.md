@@ -16,7 +16,7 @@ Path Chat provides a dark-mode, bilingual (EN/AR RTL/LTR) SaaS workspace combini
 - **Role Governance:** Support `owner` and `admin` workspace roles in the MVP without requiring a separate `agent` role.
 - **Full Transcript Continuity:** Preserve a single `conversation_id` thread and message history (`customer`, `bot`, `human`) across automated handling and human escalation so whoever responds sees the complete log.
 - **Extensible Channel Architecture:** Design channel ingestion and outbound adapters so WhatsApp and Telegram ship in the MVP while Instagram and TikTok can be added later without redesigning core flows or conversation schemas.
-- **Distinct Brand Identity:** Maintain the Dark Obsidian (`#0B0D12`) base, Technical Cyan (`#06B6D4`) primary accent, AI Purple (`#8B5CF6`) for AI intent nodes, and Amber (`#F59E0B`) for direct handover alerts.
+- **Distinct Brand Identity:** Maintain the Dark Obsidian base with a gold primary accent, a paired light theme, and `--status-waiting` for direct handover alerts.
 
 ## 5. Functional Requirements
 - **Workspace & Auth Management:** Sign in via Supabase Auth, switch or create workspaces, and enforce `owner`/`admin` permissions.
@@ -27,7 +27,7 @@ Path Chat provides a dark-mode, bilingual (EN/AR RTL/LTR) SaaS workspace combini
 - **Bilingual UI (EN/AR):** Support `dir="ltr"` and `dir="rtl"` layout parity across builder, inbox, and settings views.
 
 ## 6. Non-Functional Requirements
-- **Usability & Ergonomics:** High-contrast `#0B0D12` dark interface with clear semantic color separation for AI nodes (`#8B5CF6`) and handover alerts (`#F59E0B`).
+- **Usability & Ergonomics:** High-contrast dark and light themes with clear semantic color separation for node types and handover alerts (`--status-waiting`).
 - **Maintainability & Modularity:** Separate `client` (React, Vite, Tailwind) and `server` (Node.js, Express, Supabase client) with isolated channel adapter modules.
 - **Security & Privacy:** Validate webhook signatures, enforce workspace-scoped authorization on API routes, and protect credentials/tokens per workspace.
 - **Reliability & Auditability:** Persist every message with sender attribution and timestamps to guarantee complete handover logs.
@@ -43,6 +43,6 @@ Path Chat provides a dark-mode, bilingual (EN/AR RTL/LTR) SaaS workspace combini
 ## 8. Open Questions & Clarifications Needed
 - **Intent Classification Provider:** Which LLM/NLP provider and fallback behavior will power AI intent nodes in the MVP (and how will token/rate limits be configured per workspace)?
 - **Handover Trigger Rules:** Should escalation rely only on explicit customer requests/keywords, or also automatic fallback after $N$ failed bot attempts?
-- **Outbound Notification Channels:** Beyond in-app inbox alerts (`#F59E0B`), does the `owner`/`admin` need email or push notifications when a chat enters `waiting_human`?
+- **Outbound Notification Channels:** Beyond in-app inbox alerts (`--status-waiting`), does the `owner`/`admin` need email or push notifications when a chat enters `waiting_human`?
 - **Survey Timing & Channels:** Will end-of-session surveys be sent inside WhatsApp/Telegram on `closed`, shown in a web link, or both?
 - **Future Social Connectors (Instagram/TikTok):** What auth/token refresh lifecycle and rate-limit handling are expected once those adapters are enabled post-MVP?

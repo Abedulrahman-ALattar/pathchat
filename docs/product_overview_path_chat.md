@@ -42,7 +42,7 @@ Small and mid-sized businesses—especially in Arabic-speaking markets—struggl
 
 * **Bilingual EN/AR RTL/LTR Support:** Full layout parity and localized copy across builder and inbox views.
 
-* **Dark Obsidian UI:** High-contrast `#0B0D12` dark interface paired with Technical Cyan (`#06B6D4`) primary accents, AI Purple (`#8B5CF6`) for AI intent nodes, and Amber (`#F59E0B`) for direct handover alerts.
+* **Dark Obsidian UI:** High-contrast dark interface (with a light theme) and gold primary accents, using the colors in `tokens.css`.
 
 ## Technology Stack
 

@@ -24,8 +24,8 @@ Path Chat uses a decoupled **Client–Server SaaS** architecture designed for a 
               ▲
               │ (REST API + Auth JWT)
    [React Dashboard - client/]
-   ├── Flow Builder (JSON graph editor, #06B6D4 / #8B5CF6)
-   └── Unified Inbox (full history + #F59E0B handover alerts)
+   ├── Flow Builder (JSON graph editor)
+   └── Unified Inbox (full history + handover alerts)
 ```
 
 ---
@@ -64,7 +64,7 @@ path-chat/
 │   │   │   ├── ChannelsPage.jsx
 │   │   │   └── SettingsPage.jsx
 │   │   ├── styles/
-│   │   │   └── tokens.css       # #0B0D12, #06B6D4, #8B5CF6, #F59E0B
+│   │   │   └── tokens.css       # Color and font tokens (dark and light)
 │   │   ├── utils/               # Formatters, constants, validators
 │   │   ├── App.jsx
 │   │   └── main.jsx
@@ -125,7 +125,7 @@ path-chat/
    - Conversation status updates must go through `handover.service.js` to enforce valid transitions (`bot` -> `waiting_human` -> `human` -> `closed`).
 5. **Frontend Consistency & RTL/LTR Parity:**
    - Use Tailwind logical properties (`ms-*`, `me-*`, `ps-*`, `pe-*`, `text-start`, `text-end`) instead of hardcoded `left`/`right` so switching between English (`ltr`) and Arabic (`rtl`) requires no duplicate layouts.
-   - Consume colors strictly from `tokens.css` (`#0B0D12` canvas, `#06B6D4` primary accent, `#8B5CF6` AI intent nodes, `#F59E0B` reserved exclusively for `waiting_human` handover alerts).
+   - Consume colors strictly from `tokens.css` (`--bg-canvas`, `--accent-gold` primary accent, `--status-waiting` only for `waiting_human` alerts and the handover node).
 6. **Naming & Error Handling:**
    - Clear, consistent naming: `PascalCase` for React components, `camelCase` for functions/variables, and `kebab-case` / `.routes.js` / `.service.js` for backend modules.
    - Never swallow errors silently; use `asyncHandler` and a single `errorHandler` middleware on the backend with consistent JSON error shapes.
@@ -137,7 +137,7 @@ path-chat/
 | Category | Tool / Technology | Purpose |
 | :--- | :--- | :--- |
 | **Frontend Framework** | React + Vite | Fast SPA development and build |
-| **Styling & Theme** | Tailwind CSS + `tokens.css` | Dark Obsidian UI (`#0B0D12`) with RTL/LTR logical utilities |
+| **Styling & Theme** | Tailwind CSS + `tokens.css` | Dark and light themes with RTL/LTR logical utilities |
 | **Backend Runtime** | Node.js + Express | REST API, webhook pipelines, and flow execution |
 | **Database & Auth** | Supabase (PostgreSQL, Auth) | Multi-tenant storage, JSON flows, message logs, JWT auth |
 | **Messaging Channels (MVP)** | WhatsApp Cloud API, Telegram Bot API | Incoming webhooks and outbound replies |
