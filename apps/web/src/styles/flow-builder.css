@@ -1,0 +1,121 @@
+/* React Flow theme bridge: maps React Flow variables onto Path Chat tokens so
+   the canvas follows the dark/light themes without hardcoded colours. */
+
+.flow-canvas {
+  display: flex;
+  flex-direction: column;
+}
+
+.flow-canvas .react-flow {
+  flex: 1;
+  min-height: 0;
+  --xy-background-color: transparent;
+  --xy-edge-stroke: var(--accent-gold);
+  --xy-edge-stroke-width: 1.5;
+  --xy-edge-stroke-selected: var(--accent-gold);
+  --xy-connectionline-stroke: var(--accent-gold);
+  --xy-connectionline-stroke-width: 1.75;
+  --xy-handle-background-color: var(--bg-surface);
+  --xy-handle-border-color: var(--accent-gold);
+  --xy-controls-button-background-color: var(--bg-surface);
+  --xy-controls-button-background-color-hover: var(--bg-elevated);
+  --xy-controls-button-color: var(--text-primary);
+  --xy-controls-button-color-hover: var(--accent-gold);
+  --xy-controls-button-border-color: var(--border-subtle);
+  --xy-controls-box-shadow: none;
+  --xy-attribution-background-color: transparent;
+  --xy-edge-label-background-color: var(--bg-surface);
+  --xy-edge-label-color: var(--text-secondary);
+  --xy-selection-background-color: color-mix(in srgb, var(--accent-gold) 12%, transparent);
+  --xy-selection-border: 1px dashed var(--accent-gold);
+}
+
+.flow-canvas .react-flow__controls {
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  box-shadow: none;
+}
+
+.flow-canvas .react-flow__controls-button {
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.flow-canvas .react-flow__controls-button:last-child {
+  border-bottom: none;
+}
+
+.flow-canvas .react-flow__handle {
+  width: 11px;
+  height: 11px;
+  min-width: 11px;
+  min-height: 11px;
+  border-width: 2px;
+  background-color: var(--bg-surface);
+  border-color: var(--accent-gold);
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+.flow-canvas .react-flow__handle:hover,
+.flow-canvas .react-flow__handle.connectingfrom,
+.flow-canvas .react-flow__handle.connectingto,
+.flow-canvas .react-flow__handle.valid {
+  background-color: var(--accent-gold);
+}
+
+.flow-canvas .react-flow__edge.selected .react-flow__edge-path,
+.flow-canvas .react-flow__edge:focus-visible .react-flow__edge-path {
+  stroke-width: 2.25;
+}
+
+.flow-canvas .react-flow__node:focus-visible {
+  outline: 2px solid var(--accent-gold);
+  outline-offset: 4px;
+  border-radius: var(--radius);
+}
+
+/* A node with a publish issue. */
+.flow-canvas .react-flow__node.flow-node--invalid .flow-node-shell {
+  border-color: var(--status-error);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--status-error) 45%, transparent);
+}
+
+.flow-canvas .react-flow__attribution {
+  opacity: 0.65;
+}
+
+.flow-canvas .react-flow__attribution a {
+  color: var(--text-secondary);
+}
+
+/* Test chat preview: each simulated channel gets its own accent while shape,
+   spacing, and contrast keep using the shared theme tokens. */
+
+.chat-preview {
+  --chat-accent: var(--status-online);
+}
+
+.chat-preview[data-channel='telegram'] {
+  --chat-accent: var(--status-bot);
+}
+
+.chat-preview__badge {
+  color: var(--chat-accent);
+  border-color: color-mix(in srgb, var(--chat-accent) 35%, transparent);
+  background-color: color-mix(in srgb, var(--chat-accent) 12%, transparent);
+}
+
+.chat-preview__surface {
+  background-color: color-mix(in srgb, var(--chat-accent) 7%, var(--bg-canvas));
+}
+
+.chat-preview__choice {
+  border-color: color-mix(in srgb, var(--chat-accent) 45%, var(--border-subtle));
+}
+
+.chat-preview__choice:hover {
+  border-color: var(--chat-accent);
+  color: var(--chat-accent);
+}

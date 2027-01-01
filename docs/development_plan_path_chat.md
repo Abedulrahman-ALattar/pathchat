@@ -1,7 +1,7 @@
 # Development Plan: Path Chat (3-Week MVP)
 
 **Goal:** Deliver a testable, multi-tenant MVP of **Path Chat** using React + Vite + Tailwind CSS (`client/`), Node.js + Express (`server/`), and Supabase (PostgreSQL & Auth).  
-**Scope Alignment:** `owner` and `admin` roles only, WhatsApp & Telegram in MVP (extensible for Instagram & TikTok), full conversation transcript continuity across handover, EN/AR (`RTL`/`LTR`) parity, and the Dark Obsidian UI (`#0B0D12`, `#06B6D4`, `#8B5CF6`, `#F59E0B`).
+**Scope Alignment:** `owner` and `admin` roles only, WhatsApp & Telegram in MVP (extensible for Instagram & TikTok), full conversation transcript continuity across handover, EN/AR (`RTL`/`LTR`) parity, and the design tokens in `tokens.css` (dark and light themes).
 
 ---
 
@@ -145,7 +145,7 @@
 
 ### `FE-01` — Design System, Tokens & Bilingual Shell
 - **Task Title:** Set up `tokens.css`, Tailwind config, and `RTL`/`LTR` App Shell
-- **Description:** Implement the Dark Obsidian color tokens (`#0B0D12`, `#121620`, `#161B26`, `#06B6D4`, `#8B5CF6`, `#F59E0B`), `Inter` + `Cairo` fonts, `LocaleContext` (`dir="ltr"` / `dir="rtl"`), sidebar, and topbar.
+- **Description:** Implement the dark and light color tokens in `tokens.css`, the `IBM Plex Sans Arabic` font, `LocaleContext` (`dir="ltr"` / `dir="rtl"`), sidebar, and topbar.
 - **Priority:** P0 (Critical)
 - **Dependencies:** None
 - **Acceptance Criteria:**
@@ -163,7 +163,7 @@
 
 ### `FE-03` — Channels Management Page
 - **Task Title:** Build `ChannelsPage.jsx`
-- **Description:** Display a clean card grid of connected WhatsApp and Telegram channels with status indicator dots (`#10B981` active / `#EF4444` error) and a modal form to connect new channels.
+- **Description:** Display a clean card grid of connected WhatsApp and Telegram channels with status indicator dots (`--status-online` active / `--status-error` error) and a modal form to connect new channels.
 - **Priority:** P1 (High)
 - **Dependencies:** `FE-02`, `BE-03`
 - **Acceptance Criteria:**
@@ -172,7 +172,7 @@
 
 ### `FE-04` — Visual Flow Builder Canvas & Inspector
 - **Task Title:** Build `FlowBuilderPage.jsx` with AI Intent & Handover nodes
-- **Description:** Create the dark canvas (`#0B0D12`) with node cards (`#121620`), cyan standard accents/edges (`#06B6D4`), purple `AI Intent Nodes` (`#8B5CF6`), amber handover nodes (`#F59E0B`), slide-over node inspector, and Save/Publish controls.
+- **Description:** Create the canvas (`--bg-canvas`) with node cards (`--bg-surface`), gold edges and selection (`--accent-gold`), `AI Intent Nodes`, handover nodes (`--status-waiting`), slide-over node inspector, and Save/Publish controls.
 - **Priority:** P0 (Critical)
 - **Dependencies:** `FE-02`, `BE-04`
 - **Acceptance Criteria:**
@@ -181,7 +181,7 @@
 
 ### `FE-05` — Unified Inbox & Direct Handover UX
 - **Task Title:** Build `InboxPage.jsx` with full transcript continuity
-- **Description:** Implement split-pane Inbox with conversation filtering (`state`, `channel`), Amber (`#F59E0B`) badge/banner exclusively for `waiting_human`, chronological message thread (`customer`, `bot`, `human`), composer, and one-click `Claim Chat` / `Close & Send Survey` actions.
+- **Description:** Implement split-pane Inbox with conversation filtering (`state`, `channel`), `--status-waiting` badge/banner exclusively for `waiting_human`, chronological message thread (`customer`, `bot`, `human`), composer, and one-click `Claim Chat` / `Close & Send Survey` actions.
 - **Priority:** P0 (Critical)
 - **Dependencies:** `FE-02`, `BE-07`
 - **Acceptance Criteria:**
@@ -221,7 +221,7 @@
 
 ### `QA-03` — Handover & Transcript Continuity Test
 - **Task Title:** Verify `bot` -> `waiting_human` -> `human` -> `closed` lifecycle
-- **Description:** Escalate an active chat to `waiting_human`, verify the `#F59E0B` alert in the Inbox, confirm all prior messages are visible, claim the chat, reply as `owner`, and close the session.
+- **Description:** Escalate an active chat to `waiting_human`, verify the `--status-waiting` alert in the Inbox, confirm all prior messages are visible, claim the chat, reply as `owner`, and close the session.
 - **Priority:** P0 (Critical)
 - **Dependencies:** `BE-07`, `FE-05`
 - **Acceptance Criteria:**
@@ -231,9 +231,9 @@
 
 ### `QA-04` — Bilingual `RTL`/`LTR` & Visual Contrast Audit
 - **Task Title:** Audit English and Arabic layouts across key screens
-- **Description:** Switch between EN (`LTR`) and AR (`RTL`) on the Flow Builder, Unified Inbox, and Channels pages to verify alignment, contrast (`#F1F5F9` on `#0B0D12`), and icon mirroring.
+- **Description:** Switch between EN (`LTR`) and AR (`RTL`) on the Flow Builder, Unified Inbox, and Channels pages to verify alignment, contrast (`--text-primary` on `--bg-canvas`), and icon mirroring.
 - **Priority:** P1 (High)
 - **Dependencies:** `FE-01`, `FE-03`, `FE-04`, `FE-05`
 - **Acceptance Criteria:**
   - No clipped text, overlapping badges, or broken horizontal scrollbars in either direction.
-  - `#F59E0B` appears exclusively for `waiting_human` alerts.
+  - `--status-waiting` appears only for `waiting_human` alerts and the handover node.

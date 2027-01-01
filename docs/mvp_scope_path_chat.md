@@ -11,7 +11,7 @@ Essential features required to launch and test a working end-to-end flow:
 - **Unified Inbox with Full Transcript Continuity:** Display complete chronological message history (`customer`, `bot`, `human`) under a single `conversation_id` when a chat is handed over.
 - **End-of-Session Surveys:** Basic post-conversation rating and feedback saved per workspace and `conversation_id`.
 - **Bilingual UI (EN/AR RTL/LTR):** Working `dir="ltr"` and `dir="rtl"` layouts across the Flow Builder and Inbox.
-- **Dark Obsidian Design System:** `#0B0D12` base, `#06B6D4` primary accent, `#8B5CF6` for AI intent nodes, and `#F59E0B` for `waiting_human` handover alerts.
+- **Dark Obsidian Design System:** Dark (default) and light themes from `tokens.css`, with a gold primary accent and `--status-waiting` for `waiting_human` handover alerts.
 
 ## 2. Should Have (Important, If Time Permits in Week 3)
 Valuable enhancements that improve stability and usability without blocking the core test:
