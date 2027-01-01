@@ -1,4 +1,25 @@
-// Pre-publish checks: one trigger, every node reachable from it, and no cycles.
+// Pre-publish checks: one trigger, every node reachable from it, required
+// outputs connected, and no cycles.
+
+import { getSourceHandles, HANDLE_IDS } from './model.js';
+
+// A message without reply buttons may end the flow; every other output must
+// lead somewhere.
+function findUnconnectedOutputs(nodes, edges) {
+  const ids = new Set(nodes.map((node) => node.id));
+  const connected = new Set(
+    edges
+      .filter((edge) => ids.has(edge.target))
+      .map((edge) => `${edge.source}:${edge.sourceHandle ?? HANDLE_IDS.OUT}`),
+  );
+
+  return nodes.flatMap((node) =>
+    getSourceHandles(node)
+      .filter((handle) => !(node.type === 'message' && handle === HANDLE_IDS.OUT))
+      .filter((handle) => !connected.has(`${node.id}:${handle}`))
+      .map((handle) => ({ code: 'unconnectedOutput', nodeId: node.id, handle })),
+  );
+}
 
 function buildAdjacency(nodes, edges) {
   const ids = new Set(nodes.map((node) => node.id));
@@ -100,6 +121,8 @@ export function validateFlow(nodes = [], edges = []) {
       }
     }
   }
+
+  issues.push(...findUnconnectedOutputs(nodes, edges));
 
   const cycleNodeIds = findCycleNodeIds(nodes, outgoing);
 

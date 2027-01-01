@@ -50,6 +50,11 @@ function FlowWorkspace() {
   }
 
   const showValidation = validationOpen && issues.length > 0;
+  // Nodes are outlined while the issue list is open.
+  const invalidNodeIds = useMemo(
+    () => new Set(showValidation ? issues.map((issue) => issue.nodeId).filter(Boolean) : []),
+    [issues, showValidation],
+  );
 
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-canvas">
@@ -86,6 +91,7 @@ function FlowWorkspace() {
           onConnect={flow.connect}
           onAddNode={flow.addNode}
           focusRequest={focusRequest}
+          invalidNodeIds={invalidNodeIds}
           sidePanelOpen={Boolean(selectedNode)}
         />
 

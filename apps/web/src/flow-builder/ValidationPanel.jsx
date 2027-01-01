@@ -2,8 +2,30 @@ import { useLocale } from '../context/LocaleContext.jsx';
 import { formatTemplate } from './model.js';
 import { AlertIcon, XIcon } from '../components/icons.jsx';
 
-function issueText(issue, t) {
+function outputName(node, handle, t) {
+  if (node.type === 'condition') {
+    return t.flow.branches[handle];
+  }
+
+  const match = /^button-(\d+)$/.exec(handle);
+
+  if (!match) {
+    return t.flow.nodeTypes[node.type];
+  }
+
+  const index = Number(match[1]);
+  return (
+    String(node.data.buttons[index] ?? '').trim() ||
+    formatTemplate(t.flow.inspector.fields.buttonLabel, { number: index + 1 })
+  );
+}
+
+function issueText(issue, node, t) {
   switch (issue.code) {
+    case 'unconnectedOutput':
+      return formatTemplate(t.flow.validation.unconnectedOutput, {
+        output: outputName(node, issue.handle, t),
+      });
     case 'missingTrigger':
       return t.flow.validation.missingTrigger;
     case 'multipleTriggers':
@@ -39,11 +61,11 @@ export default function ValidationPanel({ issues, nodes, onFocusNode, onClose })
 
               return (
                 <li
-                  key={`${issue.code}-${issue.nodeId ?? index}`}
+                  key={`${issue.code}-${issue.nodeId ?? index}-${issue.handle ?? ''}`}
                   className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] leading-5 text-ink"
                 >
                   <span>
-                    {issueText(issue, t)}
+                    {issueText(issue, node, t)}
                     {nodeLabel ? (
                       <span className="text-muted"> · {nodeLabel}</span>
                     ) : null}

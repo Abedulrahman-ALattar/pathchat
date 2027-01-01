@@ -45,6 +45,7 @@ export default function FlowCanvas({
   onAddNode,
   focusRequest = null,
   sidePanelOpen = false,
+  invalidNodeIds,
 }) {
   const { t, dir } = useLocale();
   const reactFlow = useReactFlow();
@@ -143,6 +144,14 @@ export default function FlowCanvas({
     [nodes.length, onAddNode, reactFlow],
   );
 
+  const displayNodes = useMemo(
+    () =>
+      nodes.map((node) =>
+        invalidNodeIds?.has(node.id) ? { ...node, className: 'flow-node--invalid' } : node,
+      ),
+    [invalidNodeIds, nodes],
+  );
+
   const displayEdges = useMemo(() => {
     const nodeById = new Map(nodes.map((node) => [node.id, node]));
 
@@ -169,7 +178,7 @@ export default function FlowCanvas({
   return (
     <div ref={canvasRef} className="flow-canvas relative min-h-0 min-w-0 flex-1 bg-canvas">
       <ReactFlow
-        nodes={nodes}
+        nodes={displayNodes}
         edges={displayEdges}
         nodeTypes={FLOW_NODE_COMPONENTS}
         onNodesChange={onNodesChange}

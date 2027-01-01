@@ -29,7 +29,7 @@ export default function NodeShell({
 
   return (
     <div
-      className={`relative w-[236px] rounded-base border bg-surface text-start shadow-sm transition-colors ${
+      className={`flow-node-shell relative w-[236px] rounded-base border bg-surface text-start shadow-sm transition-colors ${
         selected ? 'border-gold ring-1 ring-gold/30' : 'border-line'
       }`}
     >

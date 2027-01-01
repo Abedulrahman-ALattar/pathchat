@@ -76,6 +76,12 @@
   border-radius: var(--radius);
 }
 
+/* A node with a publish issue. */
+.flow-canvas .react-flow__node.flow-node--invalid .flow-node-shell {
+  border-color: var(--status-error);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--status-error) 45%, transparent);
+}
+
 .flow-canvas .react-flow__attribution {
   opacity: 0.65;
 }

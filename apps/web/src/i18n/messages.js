@@ -325,6 +325,7 @@ export const messages = {
         missingTrigger: 'أضف عقدة مشغّل لتكون نقطة بداية للمسار.',
         multipleTriggers: 'أبقِ مشغّلًا واحدًا فقط. يحتوي هذا المسار على {count}.',
         disconnectedNode: 'هذه العقدة غير متصلة بالمشغّل.',
+        unconnectedOutput: 'المخرج «{output}» غير متصل.',
         cycle: 'أزل الحلقة المغلقة قبل النشر.',
       },
       preview: {
@@ -676,6 +677,7 @@ export const messages = {
         missingTrigger: 'Add a trigger node so the flow has a starting point.',
         multipleTriggers: 'Keep one trigger only. This flow has {count}.',
         disconnectedNode: 'This node is not connected to the trigger.',
+        unconnectedOutput: 'The "{output}" output is not connected.',
         cycle: 'Remove the loop before publishing.',
       },
       preview: {
