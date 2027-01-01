@@ -6,7 +6,8 @@ const MOCK_COPY = Object.freeze({
     name: 'مسار الترحيب والتحويل',
     keyword: 'ابدأ',
     welcome: 'أهلًا بك في متجر نخلة! كيف يمكننا مساعدتك اليوم؟',
-    welcomeButtons: ['التعرّف على المنتجات', 'التحدث إلى موظف'],
+    welcomeButtons: ['التعرّف على المنتجات', 'التحدث إلى موظف', 'تتبّع طلبي'],
+    orderNumber: 'أرسل لنا رقم طلبك لنتابع حالته.',
     handoverNote: 'طلب العميل التحدث إلى موظف خلال ساعات العمل.',
     catalog:
       'يمكنك تصفّح منتجاتنا عبر nakhlah.example/catalog، ونحن هنا إن احتجت أي مساعدة.',
@@ -16,7 +17,8 @@ const MOCK_COPY = Object.freeze({
     name: 'Welcome & Handover Flow',
     keyword: 'start',
     welcome: 'Welcome to Nakhlah Store! How can we help you today?',
-    welcomeButtons: ['Browse products', 'Talk to our team'],
+    welcomeButtons: ['Browse products', 'Talk to our team', 'Track my order'],
+    orderNumber: 'Please send us your order number so we can check its status.',
     handoverNote: 'Customer asked for a person during business hours.',
     catalog:
       'You can browse our products at nakhlah.example/catalog. We are here if you need anything else.',
@@ -71,6 +73,12 @@ export function createMockFlow(locale = 'en', now = Date.now()) {
           position: { x: 860, y: 360 },
           data: { text: copy.closed, buttons: [] },
         },
+        {
+          id: 'message-4',
+          type: 'message',
+          position: { x: 568, y: 420 },
+          data: { text: copy.orderNumber, buttons: [] },
+        },
       ],
       edges: [
         {
@@ -92,6 +100,13 @@ export function createMockFlow(locale = 'en', now = Date.now()) {
           source: 'message-1',
           sourceHandle: 'button-1',
           target: 'condition-1',
+          targetHandle: 'in',
+        },
+        {
+          id: 'e-message-1-button-2-message-4',
+          source: 'message-1',
+          sourceHandle: 'button-2',
+          target: 'message-4',
           targetHandle: 'in',
         },
         {
