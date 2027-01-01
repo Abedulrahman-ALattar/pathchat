@@ -1,7 +1,14 @@
 /* React Flow theme bridge: maps React Flow variables onto Path Chat tokens so
    the canvas follows the dark/light themes without hardcoded colours. */
 
+.flow-canvas {
+  display: flex;
+  flex-direction: column;
+}
+
 .flow-canvas .react-flow {
+  flex: 1;
+  min-height: 0;
   --xy-background-color: transparent;
   --xy-edge-stroke: var(--accent-gold);
   --xy-edge-stroke-width: 1.5;
@@ -75,4 +82,34 @@
 
 .flow-canvas .react-flow__attribution a {
   color: var(--text-secondary);
+}
+
+/* Test chat preview: each simulated channel gets its own accent while shape,
+   spacing, and contrast keep using the shared theme tokens. */
+
+.chat-preview {
+  --chat-accent: var(--status-online);
+}
+
+.chat-preview[data-channel='telegram'] {
+  --chat-accent: var(--status-bot);
+}
+
+.chat-preview__badge {
+  color: var(--chat-accent);
+  border-color: color-mix(in srgb, var(--chat-accent) 35%, transparent);
+  background-color: color-mix(in srgb, var(--chat-accent) 12%, transparent);
+}
+
+.chat-preview__surface {
+  background-color: color-mix(in srgb, var(--chat-accent) 7%, var(--bg-canvas));
+}
+
+.chat-preview__choice {
+  border-color: color-mix(in srgb, var(--chat-accent) 45%, var(--border-subtle));
+}
+
+.chat-preview__choice:hover {
+  border-color: var(--chat-accent);
+  color: var(--chat-accent);
 }
