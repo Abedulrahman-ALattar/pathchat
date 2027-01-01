@@ -48,6 +48,7 @@ export default function FlowCanvas({
   invalidNodeIds,
 }) {
   const { t, dir } = useLocale();
+  const [hintStart, hintEnd] = t.flow.palette.hint.split('{key}');
   const reactFlow = useReactFlow();
   const canvasRef = useRef(null);
   const selectedNodeId = nodes.find((node) => node.selected)?.id ?? null;
@@ -215,8 +216,14 @@ export default function FlowCanvas({
         </Panel>
 
         <Panel position="bottom-center" className={sidePanelOpen ? 'hidden' : 'hidden sm:block'}>
-          <p className="rounded-full border border-line bg-surface/90 px-3 py-1 text-[11px] leading-4 text-muted backdrop-blur-sm">
-            {t.flow.palette.hint}
+          {/* React Flow forces ltr on the canvas, so restore the locale direction. */}
+          <p
+            dir={dir}
+            className="rounded-full border border-line bg-surface/90 px-3 py-1 text-[11px] leading-4 text-muted backdrop-blur-sm"
+          >
+            {hintStart}
+            <kbd dir="ltr">Delete</kbd>
+            {hintEnd}
           </p>
         </Panel>
 

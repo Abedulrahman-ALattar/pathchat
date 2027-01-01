@@ -272,7 +272,7 @@ export const messages = {
       },
       palette: {
         label: 'إضافة عقدة',
-        hint: 'اسحب بين المقابض للربط. اختر عقدة أو وصلة واضغط Delete للحذف.',
+        hint: 'اسحب بين المقابض للربط. اختر عقدة أو وصلة واضغط {key} للحذف.',
       },
       canvas: {
         emptyTitle: 'اللوحة فارغة',
@@ -624,7 +624,7 @@ export const messages = {
       },
       palette: {
         label: 'Add node',
-        hint: 'Drag between handles to connect. Select a node or edge and press Delete to remove it.',
+        hint: 'Drag between handles to connect. Select a node or edge and press {key} to remove it.',
       },
       canvas: {
         emptyTitle: 'Your canvas is empty',
