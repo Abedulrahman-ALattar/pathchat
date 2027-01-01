@@ -1,5 +1,5 @@
-import { useLocale } from '../../context/LocaleContext.jsx';
-import { AgentsIcon, MessageIcon } from '../icons.jsx';
+import { useLocale } from '../context/LocaleContext.jsx';
+import { AgentsIcon, MessageIcon } from '../components/icons.jsx';
 import { ConditionIcon, TriggerIcon } from './flowIcons.jsx';
 
 const PALETTE_ITEMS = [

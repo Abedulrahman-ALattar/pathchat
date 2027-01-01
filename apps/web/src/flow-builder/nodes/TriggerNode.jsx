@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import { Handle, Position } from '@xyflow/react';
-import { useLocale } from '../../../context/LocaleContext.jsx';
-import { formatTemplate, HANDLE_IDS } from '../../../flow-builder/model.js';
+import { useLocale } from '../../context/LocaleContext.jsx';
+import { formatTemplate, HANDLE_IDS } from '../model.js';
 import { TriggerIcon } from '../flowIcons.jsx';
 import NodeShell from './NodeShell.jsx';
 

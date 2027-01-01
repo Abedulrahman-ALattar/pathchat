@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import {
   Background,
   ConnectionLineType,
@@ -9,9 +9,9 @@ import {
   useReactFlow,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import '../../styles/flow-builder.css';
-import { useLocale } from '../../context/LocaleContext.jsx';
-import { canConnect, HANDLE_IDS } from '../../flow-builder/model.js';
+import '../styles/flow-builder.css';
+import { useLocale } from '../context/LocaleContext.jsx';
+import { canConnect, HANDLE_IDS } from './model.js';
 import NodePalette from './NodePalette.jsx';
 import { FLOW_NODE_COMPONENTS } from './nodes/index.js';
 
@@ -43,10 +43,25 @@ export default function FlowCanvas({
   onEdgesChange,
   onConnect,
   onAddNode,
+  focusRequest = null,
 }) {
   const { t } = useLocale();
   const reactFlow = useReactFlow();
   const canvasRef = useRef(null);
+
+  // Bring a node into view when the user jumps to it from the validation list.
+  useEffect(() => {
+    if (!focusRequest?.nodeId) {
+      return;
+    }
+
+    reactFlow.fitView({
+      nodes: [{ id: focusRequest.nodeId }],
+      padding: 0.45,
+      maxZoom: 1.1,
+      duration: 250,
+    });
+  }, [focusRequest, reactFlow]);
 
   const isValidConnection = useCallback(
     (connection) => canConnect(connection, nodes),
@@ -99,7 +114,7 @@ export default function FlowCanvas({
   }, [edges, nodes, t]);
 
   return (
-    <div ref={canvasRef} className="flow-canvas relative min-h-0 flex-1 bg-canvas">
+    <div ref={canvasRef} className="flow-canvas relative min-h-0 min-w-0 flex-1 bg-canvas">
       <ReactFlow
         nodes={nodes}
         edges={displayEdges}
@@ -109,7 +124,7 @@ export default function FlowCanvas({
         onConnect={onConnect}
         isValidConnection={isValidConnection}
         defaultEdgeOptions={DEFAULT_EDGE_OPTIONS}
-        defaultMarkerColor={null}
+        defaultMarkerColor="var(--accent-gold)"
         connectionLineType={ConnectionLineType.SmoothStep}
         connectionLineStyle={CONNECTION_LINE_STYLE}
         fitView

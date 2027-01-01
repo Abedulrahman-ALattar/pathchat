@@ -1,8 +1,8 @@
 import { memo } from 'react';
 import { Handle, Position } from '@xyflow/react';
-import { useLocale } from '../../../context/LocaleContext.jsx';
-import { HANDLE_IDS, MAX_REPLY_BUTTONS } from '../../../flow-builder/model.js';
-import { MessageIcon } from '../../icons.jsx';
+import { useLocale } from '../../context/LocaleContext.jsx';
+import { HANDLE_IDS, MAX_REPLY_BUTTONS } from '../model.js';
+import { MessageIcon } from '../../components/icons.jsx';
 import NodeShell from './NodeShell.jsx';
 
 function MessageNode({ data, selected }) {

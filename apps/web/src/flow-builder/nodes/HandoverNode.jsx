@@ -1,8 +1,8 @@
 import { memo } from 'react';
 import { Handle, Position } from '@xyflow/react';
-import { useLocale } from '../../../context/LocaleContext.jsx';
-import { HANDLE_IDS } from '../../../flow-builder/model.js';
-import { AgentsIcon } from '../../icons.jsx';
+import { useLocale } from '../../context/LocaleContext.jsx';
+import { HANDLE_IDS } from '../model.js';
+import { AgentsIcon } from '../../components/icons.jsx';
 import NodeShell from './NodeShell.jsx';
 
 function HandoverNode({ data, selected }) {
