@@ -34,7 +34,7 @@ export default function NodeInspector({ node, onChange, onDelete, onClose }) {
   return (
     <aside
       aria-label={t.flow.inspector.title}
-      className="flex w-full flex-col border-line bg-surface lg:h-full lg:w-[320px] lg:shrink-0 lg:border-s"
+      className="flex h-full w-full flex-col border-s border-line bg-surface"
     >
       <div className="flex h-12 shrink-0 items-center gap-2.5 border-b border-line px-3.5">
         <span

@@ -44,10 +44,12 @@ export default function FlowCanvas({
   onConnect,
   onAddNode,
   focusRequest = null,
+  sidePanelOpen = false,
 }) {
-  const { t } = useLocale();
+  const { t, dir } = useLocale();
   const reactFlow = useReactFlow();
   const canvasRef = useRef(null);
+  const selectedNodeId = nodes.find((node) => node.selected)?.id ?? null;
 
   // Bring a node into view when the user jumps to it from the validation list.
   useEffect(() => {
@@ -62,6 +64,57 @@ export default function FlowCanvas({
       duration: 250,
     });
   }, [focusRequest, reactFlow]);
+
+  // The inspector covers part of the canvas (the end side, or the bottom on
+  // narrow screens), so pan the selected node into the part that stays visible.
+  useEffect(() => {
+    if (!sidePanelOpen || !selectedNodeId) {
+      return;
+    }
+
+    const container = canvasRef.current;
+    const drawer = container?.parentElement?.querySelector('[data-flow-drawer]');
+    const nodeElement = container?.querySelector(
+      `.react-flow__node[data-id="${selectedNodeId}"]`,
+    );
+
+    if (!drawer || !nodeElement) {
+      return;
+    }
+
+    const box = container.getBoundingClientRect();
+    const cover = drawer.getBoundingClientRect();
+    const node = nodeElement.getBoundingClientRect();
+    const overlaps =
+      node.right > cover.left &&
+      node.left < cover.right &&
+      node.bottom > cover.top &&
+      node.top < cover.bottom;
+
+    if (!overlaps) {
+      return;
+    }
+
+    const visible = { left: box.left, right: box.right, top: box.top, bottom: box.bottom };
+
+    if (cover.width >= box.width) {
+      visible.bottom = cover.top;
+    } else if (dir === 'rtl') {
+      visible.left = cover.right;
+    } else {
+      visible.right = cover.left;
+    }
+
+    const { x, y, zoom } = reactFlow.getViewport();
+    reactFlow.setViewport(
+      {
+        x: x + (visible.left + visible.right) / 2 - (node.left + node.right) / 2,
+        y: y + (visible.top + visible.bottom) / 2 - (node.top + node.bottom) / 2,
+        zoom,
+      },
+      { duration: 220 },
+    );
+  }, [dir, reactFlow, selectedNodeId, sidePanelOpen]);
 
   const isValidConnection = useCallback(
     (connection) => canConnect(connection, nodes),
@@ -134,15 +187,25 @@ export default function FlowCanvas({
         nodesConnectable
         edgesReconnectable={false}
         deleteKeyCode={['Backspace', 'Delete']}
+        attributionPosition={dir === 'rtl' ? 'bottom-left' : 'bottom-right'}
       >
         <Background color="var(--border-subtle)" gap={22} size={1} />
-        <Controls position="bottom-left" showInteractive={false} />
+        {/* Controls sit on the start side, away from the inspector. */}
+        <Controls
+          position={dir === 'rtl' ? 'bottom-right' : 'bottom-left'}
+          showInteractive={false}
+        />
 
-        <Panel position="top-left">
+        <Panel
+          position={dir === 'rtl' ? 'top-right' : 'top-left'}
+          className={`max-w-[calc(100%-30px)] ${
+            sidePanelOpen ? 'sm:max-w-[calc(100%-350px)]' : ''
+          }`}
+        >
           <NodePalette onAddNode={handleAddNode} />
         </Panel>
 
-        <Panel position="bottom-center" className="hidden sm:block">
+        <Panel position="bottom-center" className={sidePanelOpen ? 'hidden' : 'hidden sm:block'}>
           <p className="rounded-full border border-line bg-surface/90 px-3 py-1 text-[11px] leading-4 text-muted backdrop-blur-sm">
             {t.flow.palette.hint}
           </p>

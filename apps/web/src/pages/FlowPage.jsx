@@ -86,10 +86,14 @@ function FlowWorkspace() {
           onConnect={flow.connect}
           onAddNode={flow.addNode}
           focusRequest={focusRequest}
+          sidePanelOpen={Boolean(selectedNode)}
         />
 
         {selectedNode ? (
-          <div className="absolute inset-y-0 end-0 z-30 flex w-[min(320px,100%)] shadow-2xl lg:static lg:z-auto lg:w-auto lg:shadow-none">
+          <div
+            data-flow-drawer
+            className="absolute inset-x-0 bottom-0 z-30 flex h-3/5 border-t border-line shadow-2xl sm:inset-x-auto sm:inset-y-0 sm:end-0 sm:h-auto sm:w-[320px] sm:border-t-0"
+          >
             <NodeInspector
               node={selectedNode}
               onChange={flow.updateNodeData}

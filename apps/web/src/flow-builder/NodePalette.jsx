@@ -16,7 +16,7 @@ export default function NodePalette({ onAddNode }) {
     <div
       role="toolbar"
       aria-label={t.flow.palette.label}
-      className="flex max-w-[calc(100vw-4rem)] flex-wrap items-center gap-1 rounded-base border border-line bg-surface/95 p-1 shadow-md backdrop-blur-sm"
+      className="flex max-w-full flex-wrap items-center gap-1 rounded-base border border-line bg-surface/95 p-1 shadow-md backdrop-blur-sm"
     >
       {PALETTE_ITEMS.map(({ type, Icon, accent }) => (
         <button
