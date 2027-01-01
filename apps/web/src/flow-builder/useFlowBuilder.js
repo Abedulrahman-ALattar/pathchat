@@ -1,8 +1,22 @@
 import { useCallback, useRef, useState } from 'react';
-import { applyEdgeChanges, applyNodeChanges } from '@xyflow/react';
+import { EdgeChangeset, NodeChangeset } from '@xyflow/react';
 import { useLocale } from '../context/LocaleContext.jsx';
 import { createFlowAdapter } from './flowAdapter.js';
 import { createEdge, createNode, isFlowNodeType } from './model.js';
+
+function listChanges(changes) {
+  return Array.from(changes ?? []);
+}
+
+// React Flow v13 emits Changeset instances that apply themselves; the fallback
+// keeps the builder working if a plain array of changes is passed in.
+function applyChanges(changes, elements, ChangesetClass) {
+  if (typeof changes?.applyTo === 'function') {
+    return changes.applyTo(elements);
+  }
+
+  return new ChangesetClass(listChanges(changes)).applyTo(elements);
+}
 
 export function useFlowBuilder() {
   const { locale } = useLocale();
@@ -33,7 +47,7 @@ export function useFlowBuilder() {
       const removedIds = new Set();
       let edited = false;
 
-      for (const change of changes) {
+      for (const change of listChanges(changes)) {
         if (change.type === 'remove') {
           removedIds.add(change.id);
           edited = true;
@@ -42,7 +56,7 @@ export function useFlowBuilder() {
         }
       }
 
-      setNodes((current) => applyNodeChanges(changes, current));
+      setNodes((current) => applyChanges(changes, current, NodeChangeset));
 
       if (removedIds.size > 0) {
         setEdges((current) =>
@@ -59,8 +73,8 @@ export function useFlowBuilder() {
 
   const onEdgesChange = useCallback(
     (changes) => {
-      const removed = changes.some((change) => change.type === 'remove');
-      setEdges((current) => applyEdgeChanges(changes, current));
+      const removed = listChanges(changes).some((change) => change.type === 'remove');
+      setEdges((current) => applyChanges(changes, current, EdgeChangeset));
 
       if (removed) {
         markEdited();
