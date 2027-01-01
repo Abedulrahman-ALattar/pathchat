@@ -24,9 +24,9 @@ export default function TestChatModal({ graph, onClose }) {
   const [channel, setChannel] = useState('whatsapp');
   const fallbacks = useMemo(
     () => ({
-      trigger: t.flow.preview.fallbacks.trigger,
-      condition: t.flow.preview.fallbacks.condition,
-      message: t.flow.preview.fallbacks.message,
+      triggerText: t.flow.preview.fallbacks.trigger,
+      conditionText: t.flow.preview.fallbacks.condition,
+      messageText: t.flow.preview.fallbacks.message,
     }),
     [t],
   );
