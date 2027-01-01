@@ -1,7 +1,7 @@
 // Pure test-chat engine. It walks the current draft graph and stops whenever
 // the customer has to choose a reply (message buttons or condition branches).
 
-import { HANDLE_IDS, MAX_REPLY_BUTTONS } from './model.js';
+import { buttonHandleId, formatTemplate, HANDLE_IDS } from './model.js';
 
 const MAX_STEPS = 40;
 
@@ -9,6 +9,7 @@ const DEFAULT_FALLBACKS = Object.freeze({
   triggerText: '',
   conditionText: '',
   messageText: '',
+  buttonText: '',
 });
 
 function createEmptyRun() {
@@ -67,20 +68,19 @@ function enterNode(graph, run, node) {
 
   if (node.type === 'message') {
     const text = String(data.text ?? '').trim();
-    const buttons = (Array.isArray(data.buttons) ? data.buttons : [])
-      .map((button) => String(button ?? '').trim())
-      .filter(Boolean)
-      .slice(0, MAX_REPLY_BUTTONS);
+    const buttons = Array.isArray(data.buttons) ? data.buttons : [];
 
     addMessage(run, { role: 'bot', text: text || graph.fallbacks.messageText });
 
     if (buttons.length > 0) {
       run.status = 'awaiting';
       run.pendingNodeId = node.id;
-      run.choices = buttons.map((label, index) => ({
-        id: `button-${index}`,
-        label,
-        handle: HANDLE_IDS.OUT,
+      run.choices = buttons.map((button, index) => ({
+        id: buttonHandleId(index),
+        label:
+          String(button ?? '').trim() ||
+          formatTemplate(graph.fallbacks.buttonText, { number: index + 1 }),
+        handle: buttonHandleId(index),
       }));
       return run;
     }

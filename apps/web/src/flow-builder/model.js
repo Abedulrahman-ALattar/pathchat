@@ -11,6 +11,11 @@ export const HANDLE_IDS = Object.freeze({
   NO: 'no',
 });
 
+// A message with reply buttons has one output per button instead of `out`.
+export function buttonHandleId(index) {
+  return `button-${index}`;
+}
+
 // Structural rules per node type: whether it accepts an incoming edge and which
 // outgoing handles it exposes. Handles are rendered by the node components.
 export const NODE_RULES = Object.freeze({
@@ -29,6 +34,14 @@ export function isFlowNodeType(type) {
 
 export function getNodeRules(type) {
   return NODE_RULES[type] ?? null;
+}
+
+export function getSourceHandles(node) {
+  if (node?.type === 'message' && node.data?.buttons?.length > 0) {
+    return node.data.buttons.map((_, index) => buttonHandleId(index));
+  }
+
+  return getNodeRules(node?.type)?.sourceHandles ?? [];
 }
 
 export function createNodeData(type) {
@@ -66,18 +79,45 @@ export function createNode(type, existingNodes = [], position = { x: 0, y: 0 }) 
   };
 }
 
-export function resolveSourceHandle(type, handleId) {
-  const rules = getNodeRules(type);
-
-  if (!rules) {
-    return null;
-  }
+export function resolveSourceHandle(node, handleId) {
+  const handles = getSourceHandles(node);
 
   if (handleId == null) {
-    return rules.sourceHandles.length === 1 ? rules.sourceHandles[0] : null;
+    return handles.length === 1 ? handles[0] : null;
   }
 
-  return rules.sourceHandles.includes(handleId) ? handleId : null;
+  return handles.includes(handleId) ? handleId : null;
+}
+
+function edgeId(source, sourceHandle, target) {
+  return `e-${source}-${sourceHandle}-${target}`;
+}
+
+function withSourceHandle(edge, sourceHandle) {
+  return { ...edge, sourceHandle, id: edgeId(edge.source, sourceHandle, edge.target) };
+}
+
+// When a message gets its first button, its single link moves to that button.
+export function moveOutEdgeToFirstButton(edges, nodeId) {
+  return edges.map((edge) =>
+    edge.source === nodeId && edge.sourceHandle === HANDLE_IDS.OUT
+      ? withSourceHandle(edge, buttonHandleId(0))
+      : edge,
+  );
+}
+
+// Drops the removed button's link and shifts the later buttons' links up.
+export function removeButtonEdges(edges, nodeId, removedIndex) {
+  return edges.flatMap((edge) => {
+    const match = edge.source === nodeId && /^button-(\d+)$/.exec(edge.sourceHandle);
+
+    if (!match || Number(match[1]) < removedIndex) {
+      return [edge];
+    }
+
+    const index = Number(match[1]);
+    return index === removedIndex ? [] : [withSourceHandle(edge, buttonHandleId(index - 1))];
+  });
 }
 
 // Validates a React Flow connection against the current nodes and returns the
@@ -104,7 +144,7 @@ export function normalizeConnection(connection, nodes = []) {
     return null;
   }
 
-  const sourceHandle = resolveSourceHandle(sourceNode.type, connection.sourceHandle);
+  const sourceHandle = resolveSourceHandle(sourceNode, connection.sourceHandle);
 
   if (!sourceHandle) {
     return null;
@@ -130,7 +170,7 @@ export function createEdge(connection, nodes = []) {
   }
 
   return {
-    id: `e-${normalized.source}-${normalized.sourceHandle}-${normalized.target}`,
+    id: edgeId(normalized.source, normalized.sourceHandle, normalized.target),
     ...normalized,
   };
 }
@@ -195,7 +235,7 @@ export function normalizeGraph(graph) {
       continue;
     }
 
-    const id = `e-${normalized.source}-${normalized.sourceHandle}-${normalized.target}`;
+    const id = edgeId(normalized.source, normalized.sourceHandle, normalized.target);
 
     if (seenEdgeIds.has(id)) {
       continue;

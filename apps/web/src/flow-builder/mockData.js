@@ -75,10 +75,17 @@ export function createMockFlow(locale = 'en', now = Date.now()) {
           targetHandle: 'in',
         },
         {
-          id: 'e-message-1-out-condition-1',
+          id: 'e-message-1-button-0-condition-1',
           source: 'message-1',
-          sourceHandle: 'out',
+          sourceHandle: 'button-0',
           target: 'condition-1',
+          targetHandle: 'in',
+        },
+        {
+          id: 'e-message-1-button-1-message-2',
+          source: 'message-1',
+          sourceHandle: 'button-1',
+          target: 'message-2',
           targetHandle: 'in',
         },
         {

@@ -2,7 +2,13 @@ import { useCallback, useRef, useState } from 'react';
 import { EdgeChangeset, NodeChangeset } from '@xyflow/react';
 import { useLocale } from '../context/LocaleContext.jsx';
 import { createFlowAdapter } from './flowAdapter.js';
-import { createEdge, createNode, isFlowNodeType } from './model.js';
+import {
+  createEdge,
+  createNode,
+  isFlowNodeType,
+  moveOutEdgeToFirstButton,
+  removeButtonEdges,
+} from './model.js';
 
 function listChanges(changes) {
   return Array.from(changes ?? []);
@@ -122,11 +128,38 @@ export function useFlowBuilder() {
 
   const updateNodeData = useCallback(
     (id, patch) => {
+      const hadButtons = nodes.find((node) => node.id === id)?.data.buttons?.length > 0;
+
+      if (!hadButtons && patch.buttons?.length > 0) {
+        setEdges((current) => moveOutEdgeToFirstButton(current, id));
+      }
+
       setNodes((current) =>
         current.map((node) =>
           node.id === id ? { ...node, data: { ...node.data, ...patch } } : node,
         ),
       );
+      markEdited();
+    },
+    [markEdited, nodes],
+  );
+
+  const removeReplyButton = useCallback(
+    (id, removedIndex) => {
+      setNodes((current) =>
+        current.map((node) =>
+          node.id === id
+            ? {
+                ...node,
+                data: {
+                  ...node.data,
+                  buttons: node.data.buttons.filter((_, index) => index !== removedIndex),
+                },
+              }
+            : node,
+        ),
+      );
+      setEdges((current) => removeButtonEdges(current, id, removedIndex));
       markEdited();
     },
     [markEdited],
@@ -230,6 +263,7 @@ export function useFlowBuilder() {
     connect,
     addNode,
     updateNodeData,
+    removeReplyButton,
     deleteNode,
     selectNode,
     dismissFeedback,

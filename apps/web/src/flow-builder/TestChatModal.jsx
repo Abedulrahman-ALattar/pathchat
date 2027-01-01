@@ -27,6 +27,7 @@ export default function TestChatModal({ graph, onClose }) {
       triggerText: t.flow.preview.fallbacks.trigger,
       conditionText: t.flow.preview.fallbacks.condition,
       messageText: t.flow.preview.fallbacks.message,
+      buttonText: t.flow.inspector.fields.buttonLabel,
     }),
     [t],
   );

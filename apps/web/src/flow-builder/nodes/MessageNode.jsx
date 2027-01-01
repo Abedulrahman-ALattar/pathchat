@@ -1,17 +1,20 @@
-import { memo } from 'react';
-import { Handle, Position } from '@xyflow/react';
+import { memo, useEffect } from 'react';
+import { Handle, Position, useUpdateNodeInternals } from '@xyflow/react';
 import { useLocale } from '../../context/LocaleContext.jsx';
-import { HANDLE_IDS, MAX_REPLY_BUTTONS } from '../model.js';
+import { buttonHandleId, formatTemplate, HANDLE_IDS } from '../model.js';
 import { MessageIcon } from '../../components/icons.jsx';
 import NodeShell from './NodeShell.jsx';
 
-function MessageNode({ data, selected }) {
+function MessageNode({ id, data, selected }) {
   const { t } = useLocale();
   const text = String(data?.text ?? '').trim();
-  const buttons = (Array.isArray(data?.buttons) ? data.buttons : [])
-    .map((button) => String(button ?? '').trim())
-    .filter(Boolean)
-    .slice(0, MAX_REPLY_BUTTONS);
+  const buttons = Array.isArray(data?.buttons) ? data.buttons : [];
+  const updateNodeInternals = useUpdateNodeInternals();
+
+  // React Flow has to re-measure when outputs are added or removed.
+  useEffect(() => {
+    updateNodeInternals(id);
+  }, [buttons.length, id, updateNodeInternals]);
 
   return (
     <>
@@ -27,20 +30,24 @@ function MessageNode({ data, selected }) {
           <p>{t.flow.nodes.messageEmpty}</p>
         )}
         {buttons.length > 0 ? (
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {buttons.map((label, index) => (
-              <span
-                key={`${index}-${label}`}
-                className="max-w-full truncate rounded-md border border-line bg-elevated px-2 py-0.5 text-[11px] font-medium leading-5 text-ink"
-              >
-                {label}
-              </span>
+          <ul className="mt-2 flex flex-col gap-1.5">
+            {buttons.map((button, index) => (
+              // The row spans the node so its handle sits on the node edge.
+              <li key={index} className="relative -mx-3.5 px-3.5">
+                <span className="block truncate rounded-md border border-line bg-elevated px-2 py-0.5 text-[11px] font-medium leading-5 text-ink">
+                  {String(button).trim() ||
+                    formatTemplate(t.flow.inspector.fields.buttonLabel, { number: index + 1 })}
+                </span>
+                <Handle type="source" position={Position.Right} id={buttonHandleId(index)} />
+              </li>
             ))}
-          </div>
+          </ul>
         ) : null}
       </NodeShell>
       <Handle type="target" position={Position.Left} id={HANDLE_IDS.IN} />
-      <Handle type="source" position={Position.Right} id={HANDLE_IDS.OUT} />
+      {buttons.length === 0 ? (
+        <Handle type="source" position={Position.Right} id={HANDLE_IDS.OUT} />
+      ) : null}
     </>
   );
 }

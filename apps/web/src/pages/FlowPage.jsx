@@ -97,6 +97,7 @@ function FlowWorkspace() {
             <NodeInspector
               node={selectedNode}
               onChange={flow.updateNodeData}
+              onRemoveButton={flow.removeReplyButton}
               onDelete={flow.deleteNode}
               onClose={() => flow.selectNode(null)}
             />

@@ -19,7 +19,13 @@ const TYPE_ACCENTS = {
   handover: 'border-waiting/25 bg-waiting/10 text-waiting',
 };
 
-export default function NodeInspector({ node, onChange, onDelete, onClose }) {
+export default function NodeInspector({
+  node,
+  onChange,
+  onRemoveButton,
+  onDelete,
+  onClose,
+}) {
   const { t } = useLocale();
   const idPrefix = useId();
   const Icon = TYPE_ICONS[node.type] ?? MessageIcon;
@@ -133,9 +139,7 @@ export default function NodeInspector({ node, onChange, onDelete, onClose }) {
                     />
                     <button
                       type="button"
-                      onClick={() =>
-                        update({ buttons: data.buttons.filter((_, item) => item !== index) })
-                      }
+                      onClick={() => onRemoveButton(node.id, index)}
                       aria-label={formatTemplate(t.flow.inspector.fields.removeButton, {
                         number: index + 1,
                       })}
