@@ -5,9 +5,8 @@ import { HANDLE_IDS } from '../model.js';
 import { ConditionIcon } from '../flowIcons.jsx';
 import NodeShell from './NodeShell.jsx';
 
-function ConditionNode({ data, selected }) {
+function ConditionNode({ selected }) {
   const { t } = useLocale();
-  const question = String(data?.question ?? '').trim();
 
   return (
     <>
@@ -29,11 +28,7 @@ function ConditionNode({ data, selected }) {
           </div>
         }
       >
-        {question ? (
-          <p className="line-clamp-2 break-words text-ink">{question}</p>
-        ) : (
-          <p>{t.flow.nodes.conditionEmpty}</p>
-        )}
+        <p className="text-ink">{t.flow.nodes.businessHours}</p>
       </NodeShell>
       <Handle type="target" position={Position.Left} id={HANDLE_IDS.IN} />
       <Handle

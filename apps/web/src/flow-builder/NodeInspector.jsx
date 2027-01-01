@@ -167,21 +167,9 @@ export default function NodeInspector({
 
         {node.type === 'condition' ? (
           <div>
-            <label
-              htmlFor={fieldId('question')}
-              className="block text-[12px] font-medium leading-5 text-ink"
-            >
-              {t.flow.inspector.fields.conditionQuestion}
-            </label>
-            <textarea
-              id={fieldId('question')}
-              rows={3}
-              dir="auto"
-              value={data.question ?? ''}
-              onChange={(event) => update({ question: event.target.value })}
-              placeholder={t.flow.inspector.fields.conditionQuestionPlaceholder}
-              className={`mt-1.5 resize-y py-2 ${FIELD_CLASS}`}
-            />
+            <p className="text-[12px] font-medium leading-5 text-ink">
+              {t.flow.nodes.businessHours}
+            </p>
             <p className="mt-1.5 text-[11.5px] leading-5 text-muted">
               {t.flow.inspector.fields.conditionHint}
             </p>

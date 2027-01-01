@@ -51,7 +51,8 @@ export function createNodeData(type) {
     case 'message':
       return { text: '', buttons: [] };
     case 'condition':
-      return { question: '' };
+      // Automatic check; the customer is not asked anything.
+      return { check: 'businessHours' };
     case 'handover':
       return { note: '' };
     default:
@@ -202,6 +203,11 @@ export function normalizeGraph(graph) {
       data.buttons = Array.isArray(data.buttons)
         ? data.buttons.map((button) => String(button ?? '')).slice(0, MAX_REPLY_BUTTONS)
         : [];
+    }
+
+    // Older drafts stored a customer question on conditions.
+    if (node.type === 'condition') {
+      delete data.question;
     }
 
     nodes.push({

@@ -25,12 +25,12 @@ export default function TestChatModal({ graph, onClose }) {
   const fallbacks = useMemo(
     () => ({
       triggerText: t.flow.preview.fallbacks.trigger,
-      conditionText: t.flow.preview.fallbacks.condition,
       messageText: t.flow.preview.fallbacks.message,
       buttonText: t.flow.inspector.fields.buttonLabel,
     }),
     [t],
   );
+  const [isOpen, setIsOpen] = useState(true);
   const [run, setRun] = useState(() => createPreviewRun(graph, fallbacks));
   const hasTrigger = graph.nodes.some((node) => node.type === 'trigger');
 
@@ -42,13 +42,19 @@ export default function TestChatModal({ graph, onClose }) {
     }
   }, [run.messages.length, run.choices.length]);
 
+  const hasCondition = graph.nodes.some((node) => node.type === 'condition');
+
   function restart() {
-    setRun(createPreviewRun(graph, fallbacks));
+    setRun(createPreviewRun(graph, fallbacks, { isOpen }));
+  }
+
+  function changeHours(next) {
+    setIsOpen(next);
+    setRun(createPreviewRun(graph, fallbacks, { isOpen: next }));
   }
 
   function choose(choice) {
-    const label = choice.label ?? t.flow.branches[choice.labelKey];
-    setRun((current) => choosePreviewOption(graph, current, choice.id, label));
+    setRun((current) => choosePreviewOption(graph, current, choice.id));
   }
 
   function eventText(message) {
@@ -58,6 +64,14 @@ export default function TestChatModal({ graph, onClose }) {
 
     if (message.event === 'loop') {
       return t.flow.preview.loop;
+    }
+
+    if (message.event === 'open') {
+      return t.flow.preview.checkedOpen;
+    }
+
+    if (message.event === 'closed') {
+      return t.flow.preview.checkedClosed;
     }
 
     return t.flow.preview.ended;
@@ -125,6 +139,20 @@ export default function TestChatModal({ graph, onClose }) {
           })}
         </div>
 
+        {hasCondition ? (
+          <label className="flex shrink-0 items-center justify-between gap-2 border-b border-line px-4 py-2 text-[12px] text-muted">
+            {t.flow.preview.hoursLabel}
+            <select
+              value={isOpen ? 'open' : 'closed'}
+              onChange={(event) => changeHours(event.target.value === 'open')}
+              className="h-8 rounded-base border border-line-input bg-surface px-2 text-[12px] text-ink"
+            >
+              <option value="open">{t.flow.branches.yes}</option>
+              <option value="closed">{t.flow.branches.no}</option>
+            </select>
+          </label>
+        ) : null}
+
         {run.status === 'no-trigger' ? (
           <div className="flex min-h-0 flex-1 flex-col items-center justify-center px-6 py-6 text-center">
             <span className="flex size-10 items-center justify-center rounded-base border border-line bg-surface text-muted">
@@ -191,33 +219,18 @@ export default function TestChatModal({ graph, onClose }) {
           <div
             role="group"
             aria-label={t.flow.preview.choicesLabel}
-            className={`flex shrink-0 flex-col gap-1.5 border-t border-line px-4 py-2.5 ${
-              run.choices.length === 2 && run.choices.every((choice) => choice.labelKey)
-                ? 'flex-row'
-                : ''
-            }`}
+            className="flex shrink-0 flex-col gap-1.5 border-t border-line px-4 py-2.5"
           >
-            {run.choices.map((choice) => {
-              const branch = Boolean(choice.labelKey);
-              const label = choice.label ?? t.flow.branches[choice.labelKey];
-
-              return (
-                <button
-                  key={choice.id}
-                  type="button"
-                  onClick={() => choose(choice)}
-                  className={`inline-flex h-9 min-w-0 items-center justify-center rounded-base px-3 text-[12.5px] font-medium transition-colors ${
-                    branch
-                      ? choice.labelKey === 'yes'
-                        ? 'flex-1 bg-gold text-gold-ink hover:opacity-90'
-                        : 'flex-1 border border-line bg-surface text-ink hover:border-gold hover:text-gold'
-                      : 'chat-preview__choice w-full border bg-surface text-ink'
-                  }`}
-                >
-                  <span className="truncate">{label}</span>
-                </button>
-              );
-            })}
+            {run.choices.map((choice) => (
+              <button
+                key={choice.id}
+                type="button"
+                onClick={() => choose(choice)}
+                className="chat-preview__choice inline-flex h-9 w-full min-w-0 items-center justify-center rounded-base border bg-surface px-3 text-[12.5px] font-medium text-ink transition-colors"
+              >
+                <span className="truncate">{choice.label}</span>
+              </button>
+            ))}
           </div>
         ) : null}
 

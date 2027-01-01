@@ -1,5 +1,5 @@
 // Pure test-chat engine. It walks the current draft graph and stops whenever
-// the customer has to choose a reply (message buttons or condition branches).
+// the customer has to tap a reply button. Conditions are checked automatically.
 
 import { buttonHandleId, formatTemplate, HANDLE_IDS } from './model.js';
 
@@ -7,7 +7,6 @@ const MAX_STEPS = 40;
 
 const DEFAULT_FALLBACKS = Object.freeze({
   triggerText: '',
-  conditionText: '',
   messageText: '',
   buttonText: '',
 });
@@ -15,6 +14,7 @@ const DEFAULT_FALLBACKS = Object.freeze({
 function createEmptyRun() {
   return {
     status: 'ready',
+    isOpen: true,
     messages: [],
     choices: [],
     pendingNodeId: null,
@@ -89,15 +89,9 @@ function enterNode(graph, run, node) {
   }
 
   if (node.type === 'condition') {
-    const question = String(data.question ?? '').trim();
-    addMessage(run, { role: 'bot', text: question || graph.fallbacks.conditionText });
-    run.status = 'awaiting';
-    run.pendingNodeId = node.id;
-    run.choices = [
-      { id: 'yes', labelKey: 'yes', handle: HANDLE_IDS.YES },
-      { id: 'no', labelKey: 'no', handle: HANDLE_IDS.NO },
-    ];
-    return run;
+    // Mock business-hours check: the test chat decides whether we are open.
+    addMessage(run, { role: 'event', event: run.isOpen ? 'open' : 'closed' });
+    return followEdge(graph, run, node.id, run.isOpen ? HANDLE_IDS.YES : HANDLE_IDS.NO);
   }
 
   if (node.type === 'handover') {
@@ -115,14 +109,14 @@ function enterNode(graph, run, node) {
   return endRun(run, 'ended');
 }
 
-export function createPreviewRun(graph, fallbacks = {}) {
+export function createPreviewRun(graph, fallbacks = {}, { isOpen = true } = {}) {
   const resolvedFallbacks = { ...DEFAULT_FALLBACKS, ...fallbacks };
   const safeGraph = {
     nodes: Array.isArray(graph?.nodes) ? graph.nodes : [],
     edges: Array.isArray(graph?.edges) ? graph.edges : [],
     fallbacks: resolvedFallbacks,
   };
-  const run = { ...createEmptyRun(), fallbacks: resolvedFallbacks };
+  const run = { ...createEmptyRun(), isOpen, fallbacks: resolvedFallbacks };
   const trigger = safeGraph.nodes.find((node) => node.type === 'trigger');
 
   if (!trigger) {
