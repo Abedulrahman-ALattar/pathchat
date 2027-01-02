@@ -308,8 +308,28 @@ export const messages = {
           botToken: 'أنشئ بوتًا عبر @BotFather وانسخ الرمز.',
           privacy: 'تُستخدم الرموز للتحقق من الاتصال فقط ولا تُحفظ في المتصفح.',
         },
+        opensInNewTab: '(يفتح في تبويب جديد)',
+        steps: {
+          telegram: [
+            {
+              title: 'افتح BotFather',
+              body: 'هو بوت تيليجرام الرسمي لإدارة البوتات.',
+              href: 'https://t.me/BotFather',
+              linkLabel: 'فتح BotFather',
+            },
+            {
+              title: 'أنشئ بوتًا',
+              body: 'أرسل الأمر /newbot واختر اسمًا ومعرّفًا للبوت.',
+            },
+            {
+              title: 'الصق الرمز',
+              body: 'انسخ الرمز الذي يرسله BotFather وألصقه في الحقل أدناه.',
+            },
+          ],
+        },
         validation: {
           required: 'هذا الحقل مطلوب.',
+          botTokenFormat: 'صيغة الرمز غير صحيحة. تبدأ بأرقام ثم نقطتين ثم الرمز.',
         },
       },
       disconnect: {
@@ -737,8 +757,28 @@ export const messages = {
           botToken: 'Create a bot with @BotFather and copy the token.',
           privacy: 'Tokens are used only to verify the connection and are not saved in the browser.',
         },
+        opensInNewTab: '(opens in a new tab)',
+        steps: {
+          telegram: [
+            {
+              title: 'Open BotFather',
+              body: "Telegram's official bot for managing bots.",
+              href: 'https://t.me/BotFather',
+              linkLabel: 'Open BotFather',
+            },
+            {
+              title: 'Create a bot',
+              body: 'Send /newbot and choose a name and username for it.',
+            },
+            {
+              title: 'Paste the token',
+              body: 'Copy the token BotFather sends and paste it below.',
+            },
+          ],
+        },
         validation: {
           required: 'This field is required.',
+          botTokenFormat: 'That is not a bot token. It is digits, a colon, then the secret.',
         },
       },
       disconnect: {
