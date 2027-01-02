@@ -6,6 +6,7 @@ import {
   MarkerType,
   Panel,
   ReactFlow,
+  useNodesInitialized,
   useReactFlow,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
@@ -16,7 +17,12 @@ import NodePalette from './NodePalette.jsx';
 import { FLOW_NODE_COMPONENTS } from './nodes/index.js';
 
 const NODE_WIDTH = 236;
-const FIT_VIEW_OPTIONS = Object.freeze({ padding: 0.16, maxZoom: 1 });
+// React Flow reads a bare number here as pixels, not a ratio. The margins keep
+// nodes clear of the palette (top), the hint (bottom) and the controls (sides).
+const FIT_VIEW_OPTIONS = Object.freeze({
+  padding: Object.freeze({ top: '64px', bottom: '48px', x: '56px' }),
+  maxZoom: 1,
+});
 const DEFAULT_EDGE_OPTIONS = Object.freeze({
   type: 'smoothstep',
   markerEnd: { type: MarkerType.ArrowClosed },
@@ -52,6 +58,17 @@ export default function FlowCanvas({
   const reactFlow = useReactFlow();
   const canvasRef = useRef(null);
   const selectedNodeId = nodes.find((node) => node.selected)?.id ?? null;
+  const nodesInitialized = useNodesInitialized();
+  const fittedRef = useRef(false);
+
+  // Fit once, after every node has a size. The built-in `fitView` prop runs on the
+  // first measurement, which can be a single node and zooms in on it alone.
+  useEffect(() => {
+    if (nodesInitialized && !fittedRef.current) {
+      fittedRef.current = true;
+      reactFlow.fitView(FIT_VIEW_OPTIONS);
+    }
+  }, [nodesInitialized, reactFlow]);
 
   // Bring a node into view when the user jumps to it from the validation list.
   useEffect(() => {
@@ -190,8 +207,6 @@ export default function FlowCanvas({
         defaultMarkerColor="var(--accent-gold)"
         connectionLineType={ConnectionLineType.SmoothStep}
         connectionLineStyle={CONNECTION_LINE_STYLE}
-        fitView
-        fitViewOptions={FIT_VIEW_OPTIONS}
         minZoom={0.35}
         maxZoom={1.6}
         nodesConnectable
@@ -204,6 +219,7 @@ export default function FlowCanvas({
         <Controls
           position={dir === 'rtl' ? 'bottom-right' : 'bottom-left'}
           showInteractive={false}
+          fitViewOptions={FIT_VIEW_OPTIONS}
         />
 
         <Panel
