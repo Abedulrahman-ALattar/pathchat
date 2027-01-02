@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import { env } from './config/env.js';
+import { errorHandler, notFound } from './middleware/errorHandler.js';
 
 // Builds the app without opening a port, so tests can import it later.
 export const app = express();
@@ -12,16 +13,6 @@ app.get('/health', (_req, res) => {
   res.json({ status: 'ok', service: 'path-chat-api' });
 });
 
-// 404 handler
-app.use((_req, res) => {
-  res.status(404).json({ error: 'Not found' });
-});
-
-// Central error-handling middleware
-app.use((err, _req, res, _next) => {
-  console.error(err);
-  const status = err.status || 500;
-  res.status(status).json({
-    error: status === 500 ? 'Internal server error' : err.message,
-  });
-});
+// Keep these two last: they only see what no route above has answered.
+app.use(notFound);
+app.use(errorHandler);
