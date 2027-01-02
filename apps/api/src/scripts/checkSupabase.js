@@ -18,12 +18,13 @@ function explain({ status, error }) {
     return 'Could not reach Supabase. Check SUPABASE_URL and your internet connection.';
   }
 
-  if (status === 401) {
-    return 'Supabase rejected the key. Check SUPABASE_SECRET_KEY.';
-  }
-
+  // Checked before the status: a public key is also refused with a 401.
   if (error.code === '42501') {
     return 'Permission denied. Use the secret key, not the public one.';
+  }
+
+  if (status === 401) {
+    return 'Supabase rejected the key. Check SUPABASE_SECRET_KEY.';
   }
 
   if (error.code === 'PGRST205' || error.code === '42P01') {
