@@ -234,6 +234,7 @@ export const messages = {
       title: 'القنوات',
       subtitle: 'اربط واتساب وتيليجرام وتابع صحة الاتصال من مكان واحد.',
       listLabel: 'قنوات مساحة العمل',
+      demoNote: 'ربط تجريبي: لا يُرسل أي شيء إلى المزوّد، ولا تُحفظ الرموز.',
       status: {
         connected: 'متصلة',
         disconnected: 'غير متصلة',
@@ -718,6 +719,7 @@ export const messages = {
       title: 'Channels',
       subtitle: 'Connect WhatsApp and Telegram and keep an eye on connection health in one place.',
       listLabel: 'Workspace channels',
+      demoNote: 'Demo connection: nothing is sent to the provider and tokens are not kept.',
       status: {
         connected: 'Connected',
         disconnected: 'Disconnected',

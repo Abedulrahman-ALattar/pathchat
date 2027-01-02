@@ -236,6 +236,12 @@ export default function ConnectChannelModal({ channelType, onClose, onConnect })
 
           <p className="text-xs leading-5 text-muted">{t.channels.connect.hints.privacy}</p>
 
+          {import.meta.env.DEV ? (
+            <p className="rounded-base border border-dashed border-gold/40 bg-gold/10 px-3 py-2 text-xs leading-5 text-gold">
+              {t.channels.demoNote}
+            </p>
+          ) : null}
+
           {formError ? (
             <p role="alert" className="text-[13px] leading-5 text-error">
               {t.channels.feedback.actionFailed}
