@@ -6,14 +6,16 @@
   "main": "src/server.js",
   "scripts": {
     "dev": "node --watch src/server.js",
-    "start": "node src/server.js"
+    "start": "node src/server.js",
+    "check:db": "node src/scripts/checkSupabase.js"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
     "cors": "^2.8.5",
     "dotenv": "^16.5.0",
     "express": "^5.1.0"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   }
 }

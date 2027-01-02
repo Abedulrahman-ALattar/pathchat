@@ -39,6 +39,14 @@ npm run dev:api
 - Web: http://localhost:5173
 - API health check: http://localhost:3000/health
 
+## Supabase
+
+The API needs Node 22 or newer. Set `SUPABASE_URL` and `SUPABASE_SECRET_KEY` in `.env`, then check the connection:
+
+```bash
+npm run check:db
+```
+
 ## Shared conversation states
 
 `@path-chat/shared` exports `CONVERSATION_STATES`:
