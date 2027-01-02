@@ -6,7 +6,7 @@ import {
   resolveText,
 } from '../../inbox/model.js';
 import { useLocale } from '../../context/LocaleContext.jsx';
-import { AgentsIcon, AlertIcon, BackIcon, BotIcon, XIcon } from '../icons.jsx';
+import { AgentsIcon, AlertIcon, BackIcon, BotIcon, UserIcon, XIcon } from '../icons.jsx';
 import ChannelIcon from './ChannelIcon.jsx';
 import Composer from './Composer.jsx';
 import { InboxEmptyState } from './InboxStates.jsx';
@@ -14,11 +14,20 @@ import MessageBubble from './MessageBubble.jsx';
 import StateBadge from './StateBadge.jsx';
 
 const PRIMARY_ACTION =
-  'inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-base bg-gold px-3 text-[13px] font-semibold text-gold-ink transition-opacity hover:opacity-90 lg:h-9 lg:flex-none';
+  'inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-base bg-gold px-3 text-[13px] font-semibold text-gold-ink transition-opacity hover:opacity-90 @xl:h-9 @xl:flex-none';
 const SECONDARY_ACTION =
-  'inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-base border border-line bg-elevated px-3 text-[13px] font-medium text-ink transition-colors hover:border-gold hover:text-gold lg:h-9 lg:flex-none';
+  'inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-base border border-line bg-elevated px-3 text-[13px] font-medium text-ink transition-colors hover:border-gold hover:text-gold @xl:h-9 @xl:flex-none';
 
-export default function ChatPanel({ conversation, onTransition, onSend, onBack }) {
+export default function ChatPanel({
+  conversation,
+  onTransition,
+  onSend,
+  onBack,
+  contactPanelId,
+  contactOpen,
+  contactToggleRef,
+  onToggleContact,
+}) {
   const { t, locale } = useLocale();
   const scrollRef = useRef(null);
 
@@ -42,7 +51,8 @@ export default function ChatPanel({ conversation, onTransition, onSend, onBack }
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-canvas">
-      <header className="shrink-0 border-b border-line bg-surface px-3 py-2.5 sm:px-4">
+      {/* A container so the actions respond to this column, not the viewport. */}
+      <header className="@container shrink-0 border-b border-line bg-surface px-3 py-2.5 sm:px-4">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <div className="flex min-w-0 flex-1 items-center gap-2.5">
             <button
@@ -77,10 +87,25 @@ export default function ChatPanel({ conversation, onTransition, onSend, onBack }
                 </span>
               </div>
             </div>
+
+            <button
+              ref={contactToggleRef}
+              type="button"
+              onClick={onToggleContact}
+              aria-expanded={contactOpen}
+              aria-controls={contactOpen ? contactPanelId : undefined}
+              aria-label={contactOpen ? t.inbox.contact.close : t.inbox.contact.open}
+              title={contactOpen ? t.inbox.contact.close : t.inbox.contact.open}
+              className={`inline-flex size-9 shrink-0 items-center justify-center rounded-base border bg-elevated transition-colors hover:border-gold hover:text-gold ${
+                contactOpen ? 'border-gold text-gold' : 'border-line text-ink'
+              }`}
+            >
+              <UserIcon className="size-[18px]" />
+            </button>
           </div>
 
           {actions.length > 0 ? (
-            <div className="flex w-full items-center gap-2 lg:w-auto">
+            <div className="flex w-full items-center gap-2 @xl:w-auto">
               {actions.includes('takeOver') ? (
                 <button
                   type="button"
