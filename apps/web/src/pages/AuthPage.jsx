@@ -1,8 +1,6 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import {
   ArrowForwardIcon,
-  EyeIcon,
-  EyeOffIcon,
   GoogleIcon,
 } from '../components/icons.jsx';
 import AuthLayout, {
@@ -13,6 +11,9 @@ import AuthLayout, {
   Spinner,
   SUBMIT_BUTTON,
 } from '../components/auth/AuthLayout.jsx';
+import Checkbox from '../components/auth/Checkbox.jsx';
+import PasswordInput from '../components/auth/PasswordInput.jsx';
+import PasswordStrength from '../components/auth/PasswordStrength.jsx';
 import { createAuthAdapter } from '../auth/authAdapter.js';
 import { useFieldErrors } from '../auth/useFieldErrors.js';
 import { checkEmail, checkNewPassword, checkRequired } from '../auth/validation.js';
@@ -21,51 +22,6 @@ import { useLocale } from '../context/LocaleContext.jsx';
 // Turn on once Google sign-in is actually connected.
 const GOOGLE_SIGN_IN_ENABLED = false;
 
-const STRENGTH_TONES = ['bg-waiting', 'bg-gold', 'bg-gold', 'bg-agent'];
-
-function getPasswordStrength(password) {
-  if (!password) {
-    return 0;
-  }
-
-  let score = 0;
-  if (password.length >= 8) score += 1;
-  if (/[a-z]/.test(password) && /[A-Z]/.test(password)) score += 1;
-  if (/\d/.test(password)) score += 1;
-  if (/[^A-Za-z0-9]/.test(password) || password.length >= 12) score += 1;
-
-  return Math.max(1, score);
-}
-
-function PasswordStrength({ strength }) {
-  const { t } = useLocale();
-  const label = strength === 0 ? t.auth.strengthEmpty : t.auth.strengthLevels[strength - 1];
-
-  return (
-    <div className="mt-1 flex items-center justify-between gap-3">
-      <span className="text-xs leading-4 text-muted">{label}</span>
-      <div
-        role="meter"
-        aria-label={t.auth.strengthLabel}
-        aria-valuemin={0}
-        aria-valuemax={4}
-        aria-valuenow={strength}
-        aria-valuetext={label}
-        className="flex items-center gap-1"
-      >
-        {[1, 2, 3, 4].map((step) => (
-          <span
-            key={step}
-            className={`h-1.5 w-7 rounded-full transition-colors ${
-              step <= strength ? STRENGTH_TONES[strength - 1] : 'bg-line'
-            }`}
-          />
-        ))}
-      </div>
-    </div>
-  );
-}
-
 export default function AuthPage({ mode }) {
   const { t } = useLocale();
   const idPrefix = useId();
@@ -73,7 +29,6 @@ export default function AuthPage({ mode }) {
   const [companyName, setCompanyName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [notice, setNotice] = useState(false);
   const [sending, setSending] = useState(false);
@@ -83,7 +38,6 @@ export default function AuthPage({ mode }) {
   const requestRef = useRef(null);
 
   const isSignUp = mode === 'signup';
-  const strength = useMemo(() => getPasswordStrength(password), [password]);
   // Listed in screen order: submit focuses the first one with a problem.
   const problems = {
     ...(isSignUp
@@ -135,7 +89,6 @@ export default function AuthPage({ mode }) {
   // The email carries over between modes; the password and messages do not.
   useEffect(() => {
     setPassword('');
-    setShowPassword(false);
     setNotice(false);
     resetErrors();
     requestRef.current = null;
@@ -236,33 +189,17 @@ export default function AuthPage({ mode }) {
                 label={t.auth.password}
                 error={errors.errorFor('password')}
               >
-            <div className="relative" dir="ltr">
-              <input
-                {...errors.fieldProps('password')}
-                name="password"
-                type={showPassword ? 'text' : 'password'}
-                autoComplete={isSignUp ? 'new-password' : 'current-password'}
-                                dir="ltr"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                className={`${inputClass} pe-11`}
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((visible) => !visible)}
-                aria-label={showPassword ? t.auth.hidePassword : t.auth.showPassword}
-                aria-pressed={showPassword}
-                className="absolute end-1.5 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-base text-muted transition-colors hover:text-ink"
-              >
-                {showPassword ? (
-                  <EyeOffIcon className="size-[18px]" />
-                ) : (
-                  <EyeIcon className="size-[18px]" />
-                )}
-              </button>
-            </div>
+            <PasswordInput
+              // Remounting on a mode switch hides a revealed password again.
+              key={mode}
+              {...errors.fieldProps('password')}
+              name="password"
+              autoComplete={isSignUp ? 'new-password' : 'current-password'}
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+            />
             {isSignUp ? (
-              <PasswordStrength strength={strength} />
+              <PasswordStrength password={password} />
             ) : (
               <a
                 href="#/reset-password"
@@ -279,13 +216,11 @@ export default function AuthPage({ mode }) {
             htmlFor={`${idPrefix}-terms`}
             className="mt-2 flex cursor-pointer items-start gap-2.5 text-start text-[13px] leading-5 text-muted"
           >
-            <input
+            <Checkbox
               {...errors.fieldProps('terms')}
               name="terms"
-              type="checkbox"
               checked={termsAccepted}
               onChange={(event) => setTermsAccepted(event.target.checked)}
-                            className="mt-0.5 size-4 shrink-0 accent-gold"
             />
             <span>{t.auth.terms}</span>
           </label>
