@@ -12,6 +12,7 @@ import LegalPage from './pages/LegalPage.jsx';
 import NewPasswordPage from './pages/NewPasswordPage.jsx';
 import ResetPasswordPage from './pages/ResetPasswordPage.jsx';
 import ShellHome from './pages/ShellHome.jsx';
+import WorkspaceGate from './workspaces/WorkspaceGate.jsx';
 
 const SECTION_KEYS = new Set([
   'inbox',
@@ -137,21 +138,26 @@ function Router() {
 
   if (route === 'app') {
     return (
-      <AppShell
-        activeSection={section}
-        onNavigate={handleNavigate}
-        fillViewport={section === 'inbox' || section === 'flows'}
-      >
-        {section === 'inbox' ? (
-          <InboxPage onNavigate={handleNavigate} />
-        ) : section === 'flows' ? (
-          <FlowPage />
-        ) : section === 'channels' ? (
-          <ChannelsPage />
-        ) : (
-          <ShellHome section={section} />
+      <WorkspaceGate>
+        {(workspaces) => (
+          <AppShell
+            workspaces={workspaces}
+            activeSection={section}
+            onNavigate={handleNavigate}
+            fillViewport={section === 'inbox' || section === 'flows'}
+          >
+            {section === 'inbox' ? (
+              <InboxPage onNavigate={handleNavigate} />
+            ) : section === 'flows' ? (
+              <FlowPage />
+            ) : section === 'channels' ? (
+              <ChannelsPage />
+            ) : (
+              <ShellHome section={section} />
+            )}
+          </AppShell>
         )}
-      </AppShell>
+      </WorkspaceGate>
     );
   }
 

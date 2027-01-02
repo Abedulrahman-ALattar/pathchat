@@ -23,7 +23,6 @@ export const messages = {
     },
     topbar: {
       workspaceLabel: 'مساحة العمل',
-      workspaceName: 'متجر نخلة',
       switchToLight: 'التبديل إلى الوضع الفاتح',
       switchToDark: 'التبديل إلى الوضع الداكن',
       light: 'فاتح',
@@ -145,6 +144,11 @@ export const messages = {
       customers: 'سجل العملاء ومحادثاتهم السابقة سيظهر هنا.',
       agents: 'إدارة فريق مساحة العمل وصلاحياته ستكون هنا.',
       settings: 'إعدادات مساحة العمل وساعات العمل والردود التلقائية ستكون هنا.',
+    },
+    workspace: {
+      errorTitle: 'تعذّر تحميل مساحة العمل',
+      errorBody: 'تأكّد أن خادم API يعمل ثم حاول مجددًا.',
+      retry: 'إعادة المحاولة',
     },
     shell: {
       ready: 'هيكل التطبيق جاهز',
@@ -540,7 +544,6 @@ export const messages = {
     },
     topbar: {
       workspaceLabel: 'Workspace',
-      workspaceName: 'Nakhlah Store',
       switchToLight: 'Switch to light mode',
       switchToDark: 'Switch to dark mode',
       light: 'Light',
@@ -662,6 +665,11 @@ export const messages = {
       customers: 'Customer profiles and past conversations will appear here.',
       agents: 'Managing your workspace team and roles will live here.',
       settings: 'Workspace profile, business hours, and auto replies will live here.',
+    },
+    workspace: {
+      errorTitle: 'Could not load your workspace',
+      errorBody: 'Check that the API server is running, then try again.',
+      retry: 'Try again',
     },
     shell: {
       ready: 'Your workspace shell is ready',
