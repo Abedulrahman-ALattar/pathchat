@@ -297,6 +297,9 @@ export const messages = {
         fields: {
           wabaId: 'معرّف حساب واتساب للأعمال (WABA ID)',
           wabaIdPlaceholder: '102290129340398',
+          callbackUrl: 'عنوان الاستدعاء (Callback URL)',
+          verifyToken: 'رمز التحقق (Verify Token)',
+          placeholderBadge: 'عنوان تجريبي، ليس حقيقيًا',
           phoneNumberId: 'معرّف رقم الهاتف',
           phoneNumberIdPlaceholder: '123456789012345',
           accessToken: 'رمز الوصول',
@@ -305,6 +308,7 @@ export const messages = {
           botTokenPlaceholder: '123456789:AA...',
         },
         hints: {
+          verifyToken: 'أُنشئ لهذا الربط. انسخه إلى Meta قبل الإغلاق.',
           wabaId: 'تجده في صفحة إعداد الـ API داخل تطبيق Meta.',
           phoneNumberId: 'تجده في إعدادات واتساب للأعمال داخل Meta.',
           accessToken: 'أنشئ رمز وصول دائم من تطبيق Meta.',
@@ -312,6 +316,11 @@ export const messages = {
           privacy: 'تُستخدم الرموز للتحقق من الاتصال فقط ولا تُحفظ في المتصفح.',
         },
         opensInNewTab: '(يفتح في تبويب جديد)',
+        copy: {
+          copy: 'نسخ',
+          copied: 'تم النسخ',
+          copyFailed: 'تعذّر النسخ من المتصفح.',
+        },
         steps: {
           whatsapp: [
             {
@@ -773,6 +782,9 @@ export const messages = {
         fields: {
           wabaId: 'WhatsApp Business Account ID (WABA ID)',
           wabaIdPlaceholder: '102290129340398',
+          callbackUrl: 'Callback URL',
+          verifyToken: 'Verify token',
+          placeholderBadge: 'Placeholder, not a real address',
           phoneNumberId: 'Phone number ID',
           phoneNumberIdPlaceholder: '123456789012345',
           accessToken: 'Access token',
@@ -781,6 +793,7 @@ export const messages = {
           botTokenPlaceholder: '123456789:AA...',
         },
         hints: {
+          verifyToken: 'Made for this connection. Copy it into Meta before closing.',
           wabaId: 'Find it on the API setup page of your Meta app.',
           phoneNumberId: 'Find it in your WhatsApp Business settings in Meta.',
           accessToken: 'Create a permanent access token from your Meta app.',
@@ -788,6 +801,11 @@ export const messages = {
           privacy: 'Tokens are used only to verify the connection and are not saved in the browser.',
         },
         opensInNewTab: '(opens in a new tab)',
+        copy: {
+          copy: 'Copy',
+          copied: 'Copied',
+          copyFailed: "The browser blocked copying.",
+        },
         steps: {
           whatsapp: [
             {

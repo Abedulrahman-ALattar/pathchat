@@ -1,7 +1,9 @@
 import { useId, useRef, useState } from 'react';
 import { checkCredential } from '../../channels/validation.js';
+import { CALLBACK_URL_PLACEHOLDER, createVerifyToken } from '../../channels/webhook.js';
 import { useLocale } from '../../context/LocaleContext.jsx';
 import { ChannelsIcon, TelegramIcon, WhatsAppIcon, XIcon } from '../icons.jsx';
+import CopyField from './CopyField.jsx';
 import ModalShell from './ModalShell.jsx';
 import SetupSteps from './SetupSteps.jsx';
 
@@ -32,6 +34,7 @@ export default function ConnectChannelModal({ channelType, onClose, onConnect })
     botToken: '',
   });
   const [attempted, setAttempted] = useState(false);
+  const [verifyToken] = useState(createVerifyToken);
   const [formError, setFormError] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   // A ref, because a second submit can arrive before `submitting` has rendered.
@@ -111,6 +114,7 @@ export default function ConnectChannelModal({ channelType, onClose, onConnect })
             wabaId: values.wabaId.trim(),
             phoneNumberId: values.phoneNumberId.trim(),
             accessToken: values.accessToken.trim(),
+            verifyToken,
           };
     const result = await onConnect(channelType, credentials);
 
@@ -213,6 +217,22 @@ export default function ConnectChannelModal({ channelType, onClose, onConnect })
               </div>
             );
           })}
+
+          {channelType === 'whatsapp' ? (
+            <>
+              <CopyField
+                label={t.channels.connect.fields.callbackUrl}
+                value={CALLBACK_URL_PLACEHOLDER}
+                badge={t.channels.connect.fields.placeholderBadge}
+              />
+              <CopyField
+                label={t.channels.connect.fields.verifyToken}
+                value={verifyToken}
+                hint={t.channels.connect.hints.verifyToken}
+                secret
+              />
+            </>
+          ) : null}
 
           <p className="text-xs leading-5 text-muted">{t.channels.connect.hints.privacy}</p>
 
