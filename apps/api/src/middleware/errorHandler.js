@@ -1,3 +1,5 @@
+import { ApiError } from '../utils/ApiError.js';
+
 // Every failure uses the shape from docs/api_specification: { error: { code, message } }.
 const CLIENT_ERROR_CODES = {
   400: 'BAD_REQUEST',
@@ -17,6 +19,11 @@ export function errorHandler(err, _req, res, next) {
   // Once a response has started we cannot send another; let Express close it.
   if (res.headersSent) {
     next(err);
+    return;
+  }
+
+  if (err instanceof ApiError) {
+    sendError(res, err.status, err.code, err.message);
     return;
   }
 
