@@ -8,6 +8,9 @@ import {
 import AuthLayout, { Field, inputClass } from '../components/auth/AuthLayout.jsx';
 import { useLocale } from '../context/LocaleContext.jsx';
 
+// Turn on once Google sign-in is actually connected.
+const GOOGLE_SIGN_IN_ENABLED = false;
+
 const STRENGTH_TONES = ['bg-waiting', 'bg-gold', 'bg-gold', 'bg-agent'];
 
 function getPasswordStrength(password) {
@@ -98,20 +101,24 @@ export default function AuthPage({ mode }) {
       </p>
 
       <form className="mt-2.5" onSubmit={handleSubmit}>
-        <button
-          type="button"
-          onClick={handleGoogle}
-          className="flex h-11 w-full items-center justify-center gap-2.5 rounded-base border border-line bg-elevated px-4 text-sm font-medium text-ink transition-colors hover:border-gold"
-        >
-          <GoogleIcon />
-          <span>{t.auth.continueWithGoogle}</span>
-        </button>
+        {GOOGLE_SIGN_IN_ENABLED ? (
+          <>
+            <button
+              type="button"
+              onClick={handleGoogle}
+              className="flex h-11 w-full items-center justify-center gap-2.5 rounded-base border border-line bg-elevated px-4 text-sm font-medium text-ink transition-colors hover:border-gold"
+            >
+              <GoogleIcon />
+              <span>{t.auth.continueWithGoogle}</span>
+            </button>
 
-        <div className="my-2 flex items-center gap-3 text-xs leading-4 text-muted">
-          <span className="h-px flex-1 bg-line" />
-          <span>{t.auth.divider}</span>
-          <span className="h-px flex-1 bg-line" />
-        </div>
+            <div className="my-2 flex items-center gap-3 text-xs leading-4 text-muted">
+              <span className="h-px flex-1 bg-line" />
+              <span>{t.auth.divider}</span>
+              <span className="h-px flex-1 bg-line" />
+            </div>
+          </>
+        ) : null}
 
         <div className="flex flex-col gap-2">
           {isSignUp ? (
@@ -232,7 +239,8 @@ export default function AuthPage({ mode }) {
 
         {notice ? (
           <p role="status" className="mt-2 text-start text-[13px] leading-5 text-muted">
-            {t.auth.notWired}
+            {/* Developers get the real reason; visitors get a neutral message. */}
+            {import.meta.env.DEV ? t.auth.notWired : t.auth.unavailable}
           </p>
         ) : null}
       </form>
@@ -247,15 +255,18 @@ export default function AuthPage({ mode }) {
         </a>
       </p>
 
-      <div className="mt-0.5 text-center">
-        <a
-          href="#/app"
-          className="inline-flex items-center gap-1.5 text-[13px] leading-5 text-muted underline-offset-4 transition-colors hover:text-gold hover:underline"
-        >
-          <span>{t.auth.previewShell}</span>
-          <ArrowForwardIcon className="size-3.5" />
-        </a>
-      </div>
+      {/* A shortcut past sign-in, so it must not ship. */}
+      {import.meta.env.DEV ? (
+        <div className="mt-0.5 text-center">
+          <a
+            href="#/app"
+            className="inline-flex items-center gap-1.5 text-[13px] leading-5 text-muted underline-offset-4 transition-colors hover:text-gold hover:underline"
+          >
+            <span>{t.auth.previewShell}</span>
+            <ArrowForwardIcon className="size-3.5" />
+          </a>
+        </div>
+      ) : null}
     </AuthLayout>
   );
 }

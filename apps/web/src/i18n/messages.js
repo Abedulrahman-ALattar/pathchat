@@ -58,6 +58,7 @@ export const messages = {
       switchToSignIn: 'تسجيل الدخول',
       switchToSignUp: 'إنشاء حساب',
       notWired: 'المصادقة غير موصولة بعد في هذه المرحلة.',
+      unavailable: 'تعذّر إكمال الطلب الآن. هذه الخدمة غير متاحة بعد، حاول لاحقًا.',
       forgotPassword: 'نسيت كلمة المرور؟',
       reset: {
         title: 'استعادة كلمة المرور',
@@ -456,6 +457,7 @@ export const messages = {
       switchToSignIn: 'Sign in',
       switchToSignUp: 'Create account',
       notWired: "Authentication isn't connected yet in this phase.",
+      unavailable: "We couldn't complete your request. This service isn't available yet, please try again later.",
       forgotPassword: 'Forgot password?',
       reset: {
         title: 'Reset your password',

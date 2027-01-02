@@ -62,7 +62,9 @@ export default function ResetPasswordPage() {
           <CheckIcon className="mt-0.5 size-4 shrink-0 text-online" />
           <div className="min-w-0 text-sm leading-6">
             <p className="text-ink">{copy.sent}</p>
-            <p className="mt-1 text-[13px] text-muted">{copy.notWired}</p>
+            {import.meta.env.DEV ? (
+              <p className="mt-1 text-[13px] text-muted">{copy.notWired}</p>
+            ) : null}
           </div>
         </div>
       ) : (
