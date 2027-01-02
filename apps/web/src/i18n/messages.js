@@ -233,7 +233,29 @@ export const messages = {
     channels: {
       title: 'القنوات',
       subtitle: 'اربط واتساب وتيليجرام وتابع صحة الاتصال من مكان واحد.',
+      templates: {
+        title: 'قوالب واتساب',
+        subtitle: 'القوالب المعتمدة مسبقًا من Meta لبدء المحادثات.',
+        sync: 'مزامنة القوالب',
+        syncing: 'جارٍ المزامنة…',
+        synced: 'تمت مزامنة القوالب.',
+        syncFailed: 'تعذّرت المزامنة. حاول مرة أخرى.',
+        loadFailed: 'تعذّر تحميل القوالب.',
+        loading: 'جارٍ تحميل القوالب…',
+        empty: 'لا توجد قوالب بعد.',
+        noVariables: 'بلا متغيرات',
+        columns: {
+          name: 'الاسم',
+          status: 'الحالة',
+          language: 'اللغة',
+          variables: 'المتغيرات',
+          lastSynced: 'آخر مزامنة',
+        },
+        status: { approved: 'معتمد', pending: 'قيد المراجعة', rejected: 'مرفوض' },
+        languages: { ar: 'العربية', en_US: 'الإنجليزية' },
+      },
       listLabel: 'قنوات مساحة العمل',
+      demoNote: 'ربط تجريبي: لا يُرسل أي شيء إلى المزوّد، ولا تُحفظ الرموز.',
       status: {
         connected: 'متصلة',
         disconnected: 'غير متصلة',
@@ -291,10 +313,15 @@ export const messages = {
           telegram: 'ربط تيليجرام',
         },
         description: {
-          whatsapp: 'أدخل معرّف رقم الهاتف ورمز الوصول لربط واتساب للأعمال.',
+          whatsapp: 'أكمل خطوات Meta ثم أدخل بيانات حساب واتساب للأعمال.',
           telegram: 'أدخل رمز بوت تيليجرام لربط البوت واستقبال المحادثات.',
         },
         fields: {
+          wabaId: 'معرّف حساب واتساب للأعمال (WABA ID)',
+          wabaIdPlaceholder: '102290129340398',
+          callbackUrl: 'عنوان الاستدعاء (Callback URL)',
+          verifyToken: 'رمز التحقق (Verify Token)',
+          placeholderBadge: 'عنوان تجريبي، ليس حقيقيًا',
           phoneNumberId: 'معرّف رقم الهاتف',
           phoneNumberIdPlaceholder: '123456789012345',
           accessToken: 'رمز الوصول',
@@ -303,13 +330,64 @@ export const messages = {
           botTokenPlaceholder: '123456789:AA...',
         },
         hints: {
+          verifyToken: 'أُنشئ لهذا الربط. انسخه إلى Meta قبل الإغلاق.',
+          wabaId: 'تجده في صفحة إعداد الـ API داخل تطبيق Meta.',
           phoneNumberId: 'تجده في إعدادات واتساب للأعمال داخل Meta.',
           accessToken: 'أنشئ رمز وصول دائم من تطبيق Meta.',
           botToken: 'أنشئ بوتًا عبر @BotFather وانسخ الرمز.',
           privacy: 'تُستخدم الرموز للتحقق من الاتصال فقط ولا تُحفظ في المتصفح.',
         },
+        opensInNewTab: '(يفتح في تبويب جديد)',
+        copy: {
+          copy: 'نسخ',
+          copied: 'تم النسخ',
+          copyFailed: 'تعذّر النسخ من المتصفح.',
+        },
+        steps: {
+          whatsapp: [
+            {
+              title: 'جهّز حساب Meta Business',
+              body: 'أنشئ حساب أعمال أو استخدم حسابك الحالي ووثّقه.',
+              href: 'https://business.facebook.com',
+              linkLabel: 'فتح Meta Business',
+            },
+            {
+              title: 'أنشئ تطبيقًا وأضف واتساب',
+              body: 'من لوحة المطورين أنشئ تطبيق أعمال وأضف منتج WhatsApp.',
+              href: 'https://developers.facebook.com/apps',
+              linkLabel: 'فتح لوحة المطورين',
+            },
+            {
+              title: 'أنشئ رمز وصول دائمًا',
+              body: 'أنشئ مستخدم نظام وامنحه صلاحيات واتساب، ثم أنشئ الرمز.',
+            },
+            {
+              title: 'اضبط الـ Webhook',
+              body: 'ألصق عنوان الاستدعاء ورمز التحقق أدناه في إعدادات Webhooks.',
+            },
+          ],
+          telegram: [
+            {
+              title: 'افتح BotFather',
+              body: 'هو بوت تيليجرام الرسمي لإدارة البوتات.',
+              href: 'https://t.me/BotFather',
+              linkLabel: 'فتح BotFather',
+            },
+            {
+              title: 'أنشئ بوتًا',
+              body: 'أرسل الأمر /newbot واختر اسمًا ومعرّفًا للبوت.',
+            },
+            {
+              title: 'الصق الرمز',
+              body: 'انسخ الرمز الذي يرسله BotFather وألصقه في الحقل أدناه.',
+            },
+          ],
+        },
         validation: {
           required: 'هذا الحقل مطلوب.',
+          metaIdFormat: 'المعرّف أرقام فقط.',
+          accessTokenFormat: 'رمز الوصول غير مكتمل أو يحتوي مسافات.',
+          botTokenFormat: 'صيغة الرمز غير صحيحة. تبدأ بأرقام ثم نقطتين ثم الرمز.',
         },
       },
       disconnect: {
@@ -661,7 +739,29 @@ export const messages = {
     channels: {
       title: 'Channels',
       subtitle: 'Connect WhatsApp and Telegram and keep an eye on connection health in one place.',
+      templates: {
+        title: 'WhatsApp templates',
+        subtitle: 'Messages pre-approved by Meta for starting conversations.',
+        sync: 'Sync templates',
+        syncing: 'Syncing…',
+        synced: 'Templates synced.',
+        syncFailed: 'Sync failed. Try again.',
+        loadFailed: 'Templates could not be loaded.',
+        loading: 'Loading templates…',
+        empty: 'No templates yet.',
+        noVariables: 'None',
+        columns: {
+          name: 'Name',
+          status: 'Status',
+          language: 'Language',
+          variables: 'Variables',
+          lastSynced: 'Last synced',
+        },
+        status: { approved: 'Approved', pending: 'Pending', rejected: 'Rejected' },
+        languages: { ar: 'Arabic', en_US: 'English' },
+      },
       listLabel: 'Workspace channels',
+      demoNote: 'Demo connection: nothing is sent to the provider and tokens are not kept.',
       status: {
         connected: 'Connected',
         disconnected: 'Disconnected',
@@ -720,10 +820,15 @@ export const messages = {
           telegram: 'Connect Telegram',
         },
         description: {
-          whatsapp: 'Enter your phone number ID and access token to connect WhatsApp Business.',
+          whatsapp: 'Finish the Meta steps, then enter your WhatsApp Business details.',
           telegram: 'Enter your Telegram bot token to connect the bot and receive conversations.',
         },
         fields: {
+          wabaId: 'WhatsApp Business Account ID (WABA ID)',
+          wabaIdPlaceholder: '102290129340398',
+          callbackUrl: 'Callback URL',
+          verifyToken: 'Verify token',
+          placeholderBadge: 'Placeholder, not a real address',
           phoneNumberId: 'Phone number ID',
           phoneNumberIdPlaceholder: '123456789012345',
           accessToken: 'Access token',
@@ -732,13 +837,64 @@ export const messages = {
           botTokenPlaceholder: '123456789:AA...',
         },
         hints: {
+          verifyToken: 'Made for this connection. Copy it into Meta before closing.',
+          wabaId: 'Find it on the API setup page of your Meta app.',
           phoneNumberId: 'Find it in your WhatsApp Business settings in Meta.',
           accessToken: 'Create a permanent access token from your Meta app.',
           botToken: 'Create a bot with @BotFather and copy the token.',
           privacy: 'Tokens are used only to verify the connection and are not saved in the browser.',
         },
+        opensInNewTab: '(opens in a new tab)',
+        copy: {
+          copy: 'Copy',
+          copied: 'Copied',
+          copyFailed: "The browser blocked copying.",
+        },
+        steps: {
+          whatsapp: [
+            {
+              title: 'Set up a Meta Business account',
+              body: 'Create a business account or use yours, and verify it.',
+              href: 'https://business.facebook.com',
+              linkLabel: 'Open Meta Business',
+            },
+            {
+              title: 'Create an app and add WhatsApp',
+              body: 'In the developer dashboard, create a business app and add the WhatsApp product.',
+              href: 'https://developers.facebook.com/apps',
+              linkLabel: 'Open the developer dashboard',
+            },
+            {
+              title: 'Create a permanent access token',
+              body: 'Add a system user, grant it WhatsApp permissions, then generate the token.',
+            },
+            {
+              title: 'Set up the webhook',
+              body: 'Paste the callback URL and verify token below into the Webhooks settings.',
+            },
+          ],
+          telegram: [
+            {
+              title: 'Open BotFather',
+              body: "Telegram's official bot for managing bots.",
+              href: 'https://t.me/BotFather',
+              linkLabel: 'Open BotFather',
+            },
+            {
+              title: 'Create a bot',
+              body: 'Send /newbot and choose a name and username for it.',
+            },
+            {
+              title: 'Paste the token',
+              body: 'Copy the token BotFather sends and paste it below.',
+            },
+          ],
+        },
         validation: {
           required: 'This field is required.',
+          metaIdFormat: 'The ID is digits only.',
+          accessTokenFormat: 'The access token is incomplete or contains spaces.',
+          botTokenFormat: 'That is not a bot token. It is digits, a colon, then the secret.',
         },
       },
       disconnect: {

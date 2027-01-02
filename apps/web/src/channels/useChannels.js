@@ -171,6 +171,9 @@ export function useChannels() {
     [adapter, clearTestFeedback, replaceChannel],
   );
 
+  const fetchTemplates = useCallback(() => adapter.fetchTemplates(), [adapter]);
+  const syncTemplates = useCallback(() => adapter.syncTemplates(), [adapter]);
+
   const dismissNotice = useCallback(() => {
     setNotice(null);
   }, []);
@@ -182,6 +185,8 @@ export function useChannels() {
     connectChannel,
     testChannel,
     disconnectChannel,
+    fetchTemplates,
+    syncTemplates,
     testingIds,
     testFeedback,
     notice,

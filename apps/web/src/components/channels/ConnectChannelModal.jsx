@@ -1,7 +1,11 @@
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
+import { checkCredential } from '../../channels/validation.js';
+import { CALLBACK_URL_PLACEHOLDER, createVerifyToken } from '../../channels/webhook.js';
 import { useLocale } from '../../context/LocaleContext.jsx';
 import { ChannelsIcon, TelegramIcon, WhatsAppIcon, XIcon } from '../icons.jsx';
+import CopyField from './CopyField.jsx';
 import ModalShell from './ModalShell.jsx';
+import SetupSteps from './SetupSteps.jsx';
 
 const INPUT_CLASS =
   'h-10 w-full rounded-base border border-line-input bg-surface px-3 text-sm text-ink placeholder:text-muted transition-colors focus:border-gold';
@@ -16,7 +20,7 @@ const CHANNEL_ICONS = {
 };
 
 const FIELDS_BY_TYPE = {
-  whatsapp: ['phoneNumberId', 'accessToken'],
+  whatsapp: ['wabaId', 'phoneNumberId', 'accessToken'],
   telegram: ['botToken'],
 };
 
@@ -24,13 +28,17 @@ export default function ConnectChannelModal({ channelType, onClose, onConnect })
   const { t } = useLocale();
   const idPrefix = useId();
   const [values, setValues] = useState({
+    wabaId: '',
     phoneNumberId: '',
     accessToken: '',
     botToken: '',
   });
-  const [errors, setErrors] = useState({});
+  const [attempted, setAttempted] = useState(false);
+  const [verifyToken] = useState(createVerifyToken);
   const [formError, setFormError] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  // A ref, because a second submit can arrive before `submitting` has rendered.
+  const pendingRef = useRef(false);
 
   const fields = FIELDS_BY_TYPE[channelType] ?? [];
   const Icon = CHANNEL_ICONS[channelType] ?? ChannelsIcon;
@@ -39,6 +47,13 @@ export default function ConnectChannelModal({ channelType, onClose, onConnect })
   const fieldId = (name) => `${idPrefix}-${name}`;
 
   const fieldMeta = {
+    wabaId: {
+      label: t.channels.connect.fields.wabaId,
+      placeholder: t.channels.connect.fields.wabaIdPlaceholder,
+      hint: t.channels.connect.hints.wabaId,
+      type: 'text',
+      inputMode: 'numeric',
+    },
     phoneNumberId: {
       label: t.channels.connect.fields.phoneNumberId,
       placeholder: t.channels.connect.fields.phoneNumberIdPlaceholder,
@@ -62,54 +77,52 @@ export default function ConnectChannelModal({ channelType, onClose, onConnect })
     },
   };
 
+  // Derived from the values, so an error clears as soon as the field is fixed.
+  const problems = Object.fromEntries(
+    fields.map((name) => [name, checkCredential(name, values[name])]),
+  );
+  const steps = t.channels.connect.steps[channelType];
+
   function updateValue(name, value) {
     setValues((current) => ({ ...current, [name]: value }));
-    setErrors((current) => {
-      if (!(name in current)) {
-        return current;
-      }
-
-      const next = { ...current };
-      delete next[name];
-      return next;
-    });
     setFormError(false);
   }
 
   async function handleSubmit(event) {
     event.preventDefault();
 
-    if (submitting) {
+    if (pendingRef.current) {
       return;
     }
 
-    const nextErrors = {};
-    for (const field of fields) {
-      if (!values[field].trim()) {
-        nextErrors[field] = true;
-      }
-    }
+    setAttempted(true);
+    const firstInvalid = fields.find((name) => problems[name]);
 
-    if (Object.keys(nextErrors).length > 0) {
-      setErrors(nextErrors);
-      const firstInvalid = fields.find((field) => nextErrors[field]);
+    if (firstInvalid) {
       document.getElementById(fieldId(firstInvalid))?.focus();
       return;
     }
 
+    pendingRef.current = true;
     setSubmitting(true);
     setFormError(false);
 
     const credentials =
       channelType === 'telegram'
-        ? { botToken: values.botToken }
-        : { phoneNumberId: values.phoneNumberId, accessToken: values.accessToken };
+        ? { botToken: values.botToken.trim() }
+        : {
+            wabaId: values.wabaId.trim(),
+            phoneNumberId: values.phoneNumberId.trim(),
+            accessToken: values.accessToken.trim(),
+            verifyToken,
+          };
     const result = await onConnect(channelType, credentials);
 
     if (result?.ok || result?.channel) {
       return;
     }
 
+    pendingRef.current = false;
     setSubmitting(false);
     setFormError(true);
   }
@@ -158,12 +171,14 @@ export default function ConnectChannelModal({ channelType, onClose, onConnect })
 
       <form onSubmit={handleSubmit} noValidate className="flex min-h-0 flex-1 flex-col">
         <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4 sm:px-5">
-          {fields.map((name, index) => {
+          {steps ? <SetupSteps steps={steps} /> : null}
+
+          {fields.map((name) => {
             const meta = fieldMeta[name];
             const inputId = fieldId(name);
             const hintId = `${inputId}-hint`;
             const errorId = `${inputId}-error`;
-            const hasError = Boolean(errors[name]);
+            const hasError = attempted && Boolean(problems[name]);
             const describedBy = hasError ? `${hintId} ${errorId}` : hintId;
 
             return (
@@ -184,7 +199,6 @@ export default function ConnectChannelModal({ channelType, onClose, onConnect })
                   autoCapitalize="none"
                   spellCheck={false}
                   required
-                  data-autofocus={index === 0 ? '' : undefined}
                   value={values[name]}
                   onChange={(event) => updateValue(name, event.target.value)}
                   placeholder={meta.placeholder}
@@ -197,14 +211,36 @@ export default function ConnectChannelModal({ channelType, onClose, onConnect })
                 </p>
                 {hasError ? (
                   <p id={errorId} role="alert" className="mt-0.5 text-xs leading-5 text-error">
-                    {t.channels.connect.validation.required}
+                    {t.channels.connect.validation[problems[name]]}
                   </p>
                 ) : null}
               </div>
             );
           })}
 
+          {channelType === 'whatsapp' ? (
+            <>
+              <CopyField
+                label={t.channels.connect.fields.callbackUrl}
+                value={CALLBACK_URL_PLACEHOLDER}
+                badge={t.channels.connect.fields.placeholderBadge}
+              />
+              <CopyField
+                label={t.channels.connect.fields.verifyToken}
+                value={verifyToken}
+                hint={t.channels.connect.hints.verifyToken}
+                secret
+              />
+            </>
+          ) : null}
+
           <p className="text-xs leading-5 text-muted">{t.channels.connect.hints.privacy}</p>
+
+          {import.meta.env.DEV ? (
+            <p className="rounded-base border border-dashed border-gold/40 bg-gold/10 px-3 py-2 text-xs leading-5 text-gold">
+              {t.channels.demoNote}
+            </p>
+          ) : null}
 
           {formError ? (
             <p role="alert" className="text-[13px] leading-5 text-error">
@@ -223,7 +259,11 @@ export default function ConnectChannelModal({ channelType, onClose, onConnect })
             {t.channels.actions.cancel}
           </button>
           <button type="submit" disabled={submitting} className={PRIMARY_ACTION}>
-            {submitting ? t.channels.actions.connecting : t.channels.actions.connect}
+            {submitting
+              ? t.channels.actions.connecting
+              : channelType === 'telegram'
+                ? t.channels.actions.connectTelegram
+                : t.channels.actions.connectWhatsapp}
           </button>
         </div>
       </form>

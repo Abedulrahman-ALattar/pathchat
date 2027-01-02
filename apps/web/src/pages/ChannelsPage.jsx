@@ -10,6 +10,7 @@ import {
 } from '../components/channels/ChannelsStates.jsx';
 import ConnectChannelModal from '../components/channels/ConnectChannelModal.jsx';
 import DisconnectChannelModal from '../components/channels/DisconnectChannelModal.jsx';
+import TemplatesSection from '../components/channels/TemplatesSection.jsx';
 
 export default function ChannelsPage() {
   const { t } = useLocale();
@@ -40,6 +41,11 @@ export default function ChannelsPage() {
   const isReady = channels.status === 'ready';
   const showEmpty = isReady && channels.channels.length === 0;
   const showGrid = isReady && channels.channels.length > 0;
+  const showTemplates =
+    isReady &&
+    channels.channels.some(
+      (channel) => channel.type === 'whatsapp' && channel.status === 'connected',
+    );
 
   return (
     <div className="flex flex-1 flex-col bg-canvas">
@@ -99,6 +105,13 @@ export default function ChannelsPage() {
               ))}
             </div>
           </section>
+        ) : null}
+
+        {showTemplates ? (
+          <TemplatesSection
+            fetchTemplates={channels.fetchTemplates}
+            syncTemplates={channels.syncTemplates}
+          />
         ) : null}
       </div>
 
