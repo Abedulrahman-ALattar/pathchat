@@ -1,16 +1,16 @@
 import { useId, useRef, useState } from 'react';
-import { createAuthAdapter, readResetPreview } from '../auth/authAdapter.js';
+import { requestPasswordReset } from '../auth/authAdapter.js';
 import { useCountdown } from '../auth/useCountdown.js';
 import { useFieldErrors } from '../auth/useFieldErrors.js';
 import { checkEmail } from '../auth/validation.js';
 import AuthLayout, {
   AUTH_LINK,
   Field,
+  FormAlert,
   inputClass,
   Spinner,
   SUBMIT_BUTTON,
 } from '../components/auth/AuthLayout.jsx';
-import { AlertIcon } from '../components/icons.jsx';
 import { useLocale } from '../context/LocaleContext.jsx';
 
 const RESEND_SECONDS = 60;
@@ -18,12 +18,12 @@ const RESEND_SECONDS = 60;
 export default function ResetPasswordPage() {
   const { t } = useLocale();
   const id = useId();
-  const [adapter] = useState(() => createAuthAdapter({ mode: readResetPreview() }));
   const [email, setEmail] = useState('');
   // The address the request went to; set once it succeeds.
   const [sentTo, setSentTo] = useState(null);
   const [sending, setSending] = useState(false);
-  const [failed, setFailed] = useState(false);
+  // A key of t.auth.errors.
+  const [failure, setFailure] = useState(null);
   const [secondsLeft, startCountdown] = useCountdown(RESEND_SECONDS);
   // Guards against a second submit arriving before `sending` has rendered.
   const pendingRef = useRef(false);
@@ -37,14 +37,14 @@ export default function ResetPasswordPage() {
 
     pendingRef.current = true;
     setSending(true);
-    setFailed(false);
+    setFailure(null);
 
     try {
-      await adapter.requestPasswordReset(address);
+      await requestPasswordReset(address);
       setSentTo(address);
       startCountdown();
-    } catch {
-      setFailed(true);
+    } catch (error) {
+      setFailure(error.key ?? 'generic');
     } finally {
       pendingRef.current = false;
       setSending(false);
@@ -59,15 +59,7 @@ export default function ResetPasswordPage() {
     }
   }
 
-  const failure = failed ? (
-    <p
-      role="alert"
-      className="mt-3 flex items-start gap-2 rounded-base border border-error/30 bg-error/10 px-3 py-2 text-[13px] leading-5 text-error"
-    >
-      <AlertIcon className="mt-0.5 size-4 shrink-0" />
-      <span>{copy.failed}</span>
-    </p>
-  ) : null;
+  const alert = <FormAlert>{failure ? t.auth.errors[failure] : null}</FormAlert>;
 
   return (
     <AuthLayout>
@@ -84,10 +76,7 @@ export default function ResetPasswordPage() {
           <p className="mt-1 break-all text-start text-sm font-semibold text-ink">
             <bdi dir="ltr">{sentTo}</bdi>
           </p>
-          {import.meta.env.DEV ? (
-            <p className="mt-2 text-[13px] leading-5 text-muted">{copy.notWired}</p>
-          ) : null}
-          {failure}
+          {alert}
           <button
             type="button"
             onClick={() => send(sentTo)}
@@ -123,7 +112,7 @@ export default function ResetPasswordPage() {
                 className={inputClass}
               />
             </Field>
-            {failure}
+            {alert}
             <button
               type="submit"
               disabled={sending}

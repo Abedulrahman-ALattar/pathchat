@@ -1,15 +1,16 @@
 import { useState } from 'react';
+import { signOut } from '../auth/authAdapter.js';
 import { useLocale } from '../context/LocaleContext.jsx';
 import BrandLockup from './BrandLockup.jsx';
 import LangToggle from './LangToggle.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
-import { ChevronDownIcon, WorkspaceIcon } from './icons.jsx';
+import { ChevronDownIcon, SignOutIcon, WorkspaceIcon } from './icons.jsx';
 import { NAV_ITEMS } from './navItems.js';
 
-function WorkspaceSelect({ className = '' }) {
+function WorkspaceSelect({ workspaces, className = '' }) {
   const { t } = useLocale();
-  // Placeholder workspace until multi-tenant wiring lands.
-  const [workspace, setWorkspace] = useState('nakhlah');
+  // The pages still show sample data, so the choice changes nothing yet.
+  const [workspace, setWorkspace] = useState(workspaces[0]?.id);
 
   return (
     <div
@@ -22,12 +23,31 @@ function WorkspaceSelect({ className = '' }) {
         onChange={(event) => setWorkspace(event.target.value)}
         className="h-full w-full appearance-none rounded-base bg-transparent ps-8 pe-8 text-[13px] font-medium text-ink"
       >
-        <option value="nakhlah" className="bg-elevated text-ink">
-          {t.topbar.workspaceName}
-        </option>
+        {workspaces.map(({ id, name }) => (
+          <option key={id} value={id} className="bg-elevated text-ink">
+            {name}
+          </option>
+        ))}
       </select>
       <ChevronDownIcon className="pointer-events-none absolute end-2.5 size-3.5 text-muted" />
     </div>
+  );
+}
+
+function SignOutButton() {
+  const { t } = useLocale();
+
+  return (
+    // The auth listener sends the user to sign in once the session is gone.
+    <button
+      type="button"
+      onClick={() => signOut().catch(() => {})}
+      aria-label={t.topbar.signOut}
+      title={t.topbar.signOut}
+      className="inline-flex size-9 shrink-0 items-center justify-center rounded-base border border-line bg-elevated text-muted transition-colors hover:border-gold hover:text-ink"
+    >
+      <SignOutIcon className="size-4 rtl:-scale-x-100" />
+    </button>
   );
 }
 
@@ -114,6 +134,7 @@ export default function AppShell({
   activeSection = 'inbox',
   onNavigate,
   fillViewport = false,
+  workspaces = [],
   children,
 }) {
   // Inbox locks the shell to the viewport so only its list and transcript scroll;
@@ -131,10 +152,11 @@ export default function AppShell({
           <div className="md:hidden">
             <BrandLockup compact />
           </div>
-          <WorkspaceSelect className="hidden w-48 sm:flex" />
+          <WorkspaceSelect workspaces={workspaces} className="hidden w-48 sm:flex" />
           <div className="ms-auto flex items-center gap-2">
             <LangToggle />
             <ThemeToggle />
+            <SignOutButton />
           </div>
         </header>
 

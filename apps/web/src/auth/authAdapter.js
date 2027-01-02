@@ -1,41 +1,98 @@
-export const RESET_PREVIEW_MODES = ['ready', 'loading', 'error', 'resend-error'];
+import { supabase } from '../lib/supabase.js';
 
-export function readResetPreview(hash = window.location.hash) {
-  const queryIndex = hash.indexOf('?');
-
-  if (queryIndex === -1) {
-    return 'ready';
+// `key` names a message in t.auth.errors.
+export class AuthFailure extends Error {
+  constructor(key) {
+    super(key);
+    this.key = key;
   }
-
-  const mode = new URLSearchParams(hash.slice(queryIndex + 1)).get('reset');
-  return RESET_PREVIEW_MODES.includes(mode) ? mode : 'ready';
 }
 
-function wait(ms) {
-  return new Promise((resolve) => {
-    setTimeout(resolve, ms);
-  });
-}
+const KEY_BY_CODE = {
+  invalid_credentials: 'invalidCredentials',
+  email_not_confirmed: 'emailNotConfirmed',
+  user_already_exists: 'emailInUse',
+  email_exists: 'emailInUse',
+  email_address_invalid: 'emailInvalid',
+  // Supabase's built-in mail service only writes to the project team.
+  email_address_not_authorized: 'emailNotAllowed',
+  over_request_rate_limit: 'rateLimited',
+  over_email_send_rate_limit: 'rateLimited',
+  weak_password: 'weakPassword',
+  same_password: 'samePassword',
+  signup_disabled: 'signupDisabled',
+};
 
-// Mock adapter until Supabase Auth is wired. Every call resolves the same way for
-// every address: a response must never show whether an account exists.
-export function createAuthAdapter({ mode = 'ready' } = {}) {
-  let calls = 0;
-
-  async function respond() {
-    calls += 1;
-
-    if (mode === 'loading') {
-      return new Promise(() => {});
-    }
-
-    await wait(700);
-
-    // 'resend-error' lets the first request through and fails the ones after it.
-    if (mode === 'error' || (mode === 'resend-error' && calls > 1)) {
-      throw new Error('AUTH_PREVIEW_ERROR');
-    }
+function toErrorKey(error) {
+  if (KEY_BY_CODE[error.code]) {
+    return KEY_BY_CODE[error.code];
   }
 
-  return { signIn: respond, signUp: respond, requestPasswordReset: respond, setNewPassword: respond };
+  if (error.status === 429) {
+    return 'rateLimited';
+  }
+
+  return error.name === 'AuthRetryableFetchError' ? 'network' : 'generic';
+}
+
+async function call(request) {
+  if (!supabase) {
+    throw new AuthFailure('notConfigured');
+  }
+
+  const { data, error } = await request(supabase.auth);
+
+  if (error) {
+    throw new AuthFailure(toErrorKey(error));
+  }
+
+  return data;
+}
+
+// Where an email link brings the user back to. The flow goes in the query string
+// because the link cannot carry our hash route reliably.
+function returnUrl(flow) {
+  return `${window.location.origin}${window.location.pathname}?auth=${flow}`;
+}
+
+export async function signUp({ email, password, fullName, companyName, locale }) {
+  const data = await call((auth) =>
+    auth.signUp({
+      email,
+      password,
+      options: {
+        // Kept on the user, so the workspace can still be named after the company
+        // when the first sign-in happens later, after the email is confirmed.
+        data: { full_name: fullName, company_name: companyName, locale },
+        emailRedirectTo: returnUrl('confirm'),
+      },
+    }),
+  );
+
+  // With email confirmation on, Supabase hides that an address is taken: it
+  // answers with a user that has no identities.
+  if (data.user?.identities?.length === 0) {
+    throw new AuthFailure('emailInUse');
+  }
+
+  return { needsConfirmation: !data.session };
+}
+
+export async function signIn({ email, password }) {
+  await call((auth) => auth.signInWithPassword({ email, password }));
+}
+
+export async function requestPasswordReset(email) {
+  await call((auth) =>
+    auth.resetPasswordForEmail(email, { redirectTo: returnUrl('recovery') }),
+  );
+}
+
+export async function setNewPassword(password) {
+  await call((auth) => auth.updateUser({ password }));
+}
+
+// "local" signs out this browser only, not the user's other devices.
+export async function signOut() {
+  await call((auth) => auth.signOut({ scope: 'local' }));
 }
