@@ -1,95 +1,100 @@
-import { useId, useMemo, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import {
   ArrowForwardIcon,
-  EyeIcon,
-  EyeOffIcon,
   GoogleIcon,
 } from '../components/icons.jsx';
-import AuthLayout, { Field, inputClass } from '../components/auth/AuthLayout.jsx';
+import AuthLayout, {
+  AUTH_LINK,
+  Field,
+  FieldError,
+  inputClass,
+  Spinner,
+  SUBMIT_BUTTON,
+} from '../components/auth/AuthLayout.jsx';
+import Checkbox from '../components/auth/Checkbox.jsx';
+import PasswordInput from '../components/auth/PasswordInput.jsx';
+import PasswordStrength from '../components/auth/PasswordStrength.jsx';
+import TermsText from '../components/auth/TermsText.jsx';
+import { createAuthAdapter } from '../auth/authAdapter.js';
+import { useFieldErrors } from '../auth/useFieldErrors.js';
+import { checkEmail, checkNewPassword, checkRequired } from '../auth/validation.js';
 import { useLocale } from '../context/LocaleContext.jsx';
 
-const STRENGTH_TONES = ['bg-waiting', 'bg-gold', 'bg-gold', 'bg-agent'];
+// Turn on once Google sign-in is actually connected.
+const GOOGLE_SIGN_IN_ENABLED = false;
 
-function getPasswordStrength(password) {
-  if (!password) {
-    return 0;
-  }
-
-  let score = 0;
-  if (password.length >= 8) score += 1;
-  if (/[a-z]/.test(password) && /[A-Z]/.test(password)) score += 1;
-  if (/\d/.test(password)) score += 1;
-  if (/[^A-Za-z0-9]/.test(password) || password.length >= 12) score += 1;
-
-  return Math.max(1, score);
-}
-
-function PasswordStrength({ strength }) {
-  const { t } = useLocale();
-  const label = strength === 0 ? t.auth.strengthEmpty : t.auth.strengthLevels[strength - 1];
-
-  return (
-    <div className="mt-1 flex items-center justify-between gap-3">
-      <span className="text-xs leading-4 text-muted">{label}</span>
-      <div
-        role="meter"
-        aria-label={t.auth.strengthLabel}
-        aria-valuemin={0}
-        aria-valuemax={4}
-        aria-valuenow={strength}
-        aria-valuetext={label}
-        className="flex items-center gap-1"
-      >
-        {[1, 2, 3, 4].map((step) => (
-          <span
-            key={step}
-            className={`h-1.5 w-7 rounded-full transition-colors ${
-              step <= strength ? STRENGTH_TONES[strength - 1] : 'bg-line'
-            }`}
-          />
-        ))}
-      </div>
-    </div>
-  );
-}
-
-export default function AuthPage() {
+export default function AuthPage({ mode }) {
   const { t } = useLocale();
   const idPrefix = useId();
-  // "#/signin" is where the reset page links back to.
-  const [mode, setMode] = useState(() =>
-    window.location.hash.startsWith('#/signin') ? 'signin' : 'signup',
-  );
   const [fullName, setFullName] = useState('');
   const [companyName, setCompanyName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [notice, setNotice] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [adapter] = useState(() => createAuthAdapter());
+  // A ref, because a second submit can arrive before `sending` has rendered.
+  // It also lets a mode switch discard the answer to the form that was left.
+  const requestRef = useRef(null);
 
   const isSignUp = mode === 'signup';
-  const strength = useMemo(() => getPasswordStrength(password), [password]);
-  const fullNameId = `${idPrefix}-full-name`;
-  const companyNameId = `${idPrefix}-company-name`;
-  const emailId = `${idPrefix}-email`;
-  const passwordId = `${idPrefix}-password`;
-  const termsId = `${idPrefix}-terms`;
+  // Listed in screen order: submit focuses the first one with a problem.
+  const problems = {
+    ...(isSignUp
+      ? {
+          fullName: checkRequired(fullName, 'nameRequired'),
+          companyName: checkRequired(companyName, 'companyRequired'),
+        }
+      : {}),
+    email: checkEmail(email),
+    password: isSignUp
+      ? checkNewPassword(password)
+      : password
+        ? null
+        : 'passwordRequired',
+    ...(isSignUp ? { terms: termsAccepted ? null : 'termsRequired' } : {}),
+  };
+  const errors = useFieldErrors(problems, idPrefix);
+  const resetErrors = errors.reset;
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
-    setNotice(true);
+
+    if (requestRef.current) {
+      return;
+    }
+
+    setNotice(false);
+
+    if (!errors.validateAll()) {
+      return;
+    }
+
+    const request = Symbol('auth');
+    requestRef.current = request;
+    setSending(true);
+    await (isSignUp ? adapter.signUp() : adapter.signIn());
+
+    if (requestRef.current === request) {
+      requestRef.current = null;
+      setSending(false);
+      setNotice(true);
+    }
   }
 
   function handleGoogle() {
     setNotice(true);
   }
 
-  function switchMode(nextMode) {
-    setMode(nextMode);
+  // The email carries over between modes; the password and messages do not.
+  useEffect(() => {
+    setPassword('');
     setNotice(false);
-    setShowPassword(false);
-  }
+    resetErrors();
+    requestRef.current = null;
+    setSending(false);
+  }, [mode, resetErrors]);
 
   return (
     <AuthLayout>
@@ -100,48 +105,59 @@ export default function AuthPage() {
         {isSignUp ? t.auth.subtitleSignUp : t.auth.subtitleSignIn}
       </p>
 
-      <form className="mt-2.5" onSubmit={handleSubmit}>
-        <button
-          type="button"
-          onClick={handleGoogle}
-          className="flex h-11 w-full items-center justify-center gap-2.5 rounded-base border border-line bg-elevated px-4 text-sm font-medium text-ink transition-colors hover:border-gold"
-        >
-          <GoogleIcon />
-          <span>{t.auth.continueWithGoogle}</span>
-        </button>
+      {/* noValidate so messages follow the app language, not the browser. */}
+      <form className="mt-2.5" onSubmit={handleSubmit} noValidate>
+        {GOOGLE_SIGN_IN_ENABLED ? (
+          <>
+            <button
+              type="button"
+              onClick={handleGoogle}
+              className="flex h-11 w-full items-center justify-center gap-2.5 rounded-base border border-line bg-elevated px-4 text-sm font-medium text-ink transition-colors hover:border-gold"
+            >
+              <GoogleIcon />
+              <span>{t.auth.continueWithGoogle}</span>
+            </button>
 
-        <div className="my-2 flex items-center gap-3 text-xs leading-4 text-muted">
-          <span className="h-px flex-1 bg-line" />
-          <span>{t.auth.divider}</span>
-          <span className="h-px flex-1 bg-line" />
-        </div>
+            <div className="my-2 flex items-center gap-3 text-xs leading-4 text-muted">
+              <span className="h-px flex-1 bg-line" />
+              <span>{t.auth.divider}</span>
+              <span className="h-px flex-1 bg-line" />
+            </div>
+          </>
+        ) : null}
 
         <div className="flex flex-col gap-2">
           {isSignUp ? (
             // Share one row to save vertical space in the 600px height budget.
             <div className="grid grid-cols-2 gap-3">
-              <Field id={fullNameId} label={t.auth.fullName}>
+              <Field
+                id={`${idPrefix}-fullName`}
+                label={t.auth.fullName}
+                error={errors.errorFor('fullName')}
+              >
                 <input
-                  id={fullNameId}
+                  {...errors.fieldProps('fullName')}
                   name="fullName"
                   type="text"
                   autoComplete="name"
-                  required
-                  value={fullName}
+                                    value={fullName}
                   onChange={(event) => setFullName(event.target.value)}
                   placeholder={t.auth.fullNamePlaceholder}
                   className={inputClass}
                 />
               </Field>
 
-              <Field id={companyNameId} label={t.auth.companyName}>
+              <Field
+                id={`${idPrefix}-companyName`}
+                label={t.auth.companyName}
+                error={errors.errorFor('companyName')}
+              >
                 <input
-                  id={companyNameId}
+                  {...errors.fieldProps('companyName')}
                   name="companyName"
                   type="text"
                   autoComplete="organization"
-                  required
-                  value={companyName}
+                                    value={companyName}
                   onChange={(event) => setCompanyName(event.target.value)}
                   placeholder={t.auth.companyNamePlaceholder}
                   className={inputClass}
@@ -150,15 +166,18 @@ export default function AuthPage() {
             </div>
           ) : null}
 
-          <Field id={emailId} label={t.auth.email}>
+          <Field
+                id={`${idPrefix}-email`}
+                label={t.auth.email}
+                error={errors.errorFor('email')}
+              >
             <input
-              id={emailId}
+              {...errors.fieldProps('email')}
               name="email"
               type="email"
               inputMode="email"
               autoComplete="email"
-              required
-              dir="ltr"
+                            dir="ltr"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               placeholder={t.auth.emailPlaceholder}
@@ -166,100 +185,91 @@ export default function AuthPage() {
             />
           </Field>
 
-          <Field id={passwordId} label={t.auth.password}>
-            <div className="relative" dir="ltr">
-              <input
-                id={passwordId}
-                name="password"
-                type={showPassword ? 'text' : 'password'}
-                autoComplete={isSignUp ? 'new-password' : 'current-password'}
-                required
-                minLength={isSignUp ? 8 : undefined}
-                dir="ltr"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                className={`${inputClass} pe-11`}
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((visible) => !visible)}
-                aria-label={showPassword ? t.auth.hidePassword : t.auth.showPassword}
-                aria-pressed={showPassword}
-                className="absolute end-1.5 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-base text-muted transition-colors hover:text-ink"
+          <Field
+                id={`${idPrefix}-password`}
+                label={t.auth.password}
+                error={errors.errorFor('password')}
+                footer={
+                  isSignUp ? (
+                    <PasswordStrength password={password} />
+                  ) : (
+                    <a
+                      href="#/reset-password"
+                      className={`mt-1 inline-block text-[13px] leading-5 ${AUTH_LINK}`}
+                    >
+                      {t.auth.forgotPassword}
+                    </a>
+                  )
+                }
               >
-                {showPassword ? (
-                  <EyeOffIcon className="size-[18px]" />
-                ) : (
-                  <EyeIcon className="size-[18px]" />
-                )}
-              </button>
-            </div>
-            {isSignUp ? (
-              <PasswordStrength strength={strength} />
-            ) : (
-              <a
-                href="#/reset-password"
-                className="mt-1 inline-block text-[13px] leading-5 text-gold underline-offset-4 hover:underline"
-              >
-                {t.auth.forgotPassword}
-              </a>
-            )}
+            <PasswordInput
+              // Remounting on a mode switch hides a revealed password again.
+              key={mode}
+              {...errors.fieldProps('password')}
+              name="password"
+              autoComplete={isSignUp ? 'new-password' : 'current-password'}
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+            />
           </Field>
         </div>
 
         {isSignUp ? (
           <label
-            htmlFor={termsId}
+            htmlFor={`${idPrefix}-terms`}
             className="mt-2 flex cursor-pointer items-start gap-2.5 text-start text-[13px] leading-5 text-muted"
           >
-            <input
-              id={termsId}
+            <Checkbox
+              {...errors.fieldProps('terms')}
               name="terms"
-              type="checkbox"
               checked={termsAccepted}
               onChange={(event) => setTermsAccepted(event.target.checked)}
-              required
-              className="mt-0.5 size-4 shrink-0 accent-gold"
             />
-            <span>{t.auth.terms}</span>
+            <TermsText />
           </label>
         ) : null}
+        <FieldError id={`${idPrefix}-terms`}>{errors.errorFor('terms')}</FieldError>
 
         <button
           type="submit"
-          disabled={isSignUp && !termsAccepted}
-          className="mt-2 flex h-11 w-full items-center justify-center rounded-base bg-gold px-4 text-sm font-semibold text-gold-ink transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-45"
+          disabled={sending}
+          aria-busy={sending || undefined}
+          className={SUBMIT_BUTTON}
         >
-          {isSignUp ? t.auth.submitSignUp : t.auth.submitSignIn}
+          {sending ? <Spinner /> : null}
+          {sending ? t.auth.working : isSignUp ? t.auth.submitSignUp : t.auth.submitSignIn}
         </button>
 
         {notice ? (
           <p role="status" className="mt-2 text-start text-[13px] leading-5 text-muted">
-            {t.auth.notWired}
+            {/* Developers get the real reason; visitors get a neutral message. */}
+            {import.meta.env.DEV ? t.auth.notWired : t.auth.unavailable}
           </p>
         ) : null}
       </form>
 
       <p className="mt-2.5 text-center text-[13px] leading-5 text-muted">
         {isSignUp ? t.auth.haveAccount : t.auth.noAccount}{' '}
-        <button
-          type="button"
-          onClick={() => switchMode(isSignUp ? 'signin' : 'signup')}
-          className="font-medium text-gold underline-offset-4 hover:underline"
+        <a
+          href={isSignUp ? '#/signin' : '#/signup'}
+          className={AUTH_LINK}
         >
           {isSignUp ? t.auth.switchToSignIn : t.auth.switchToSignUp}
-        </button>
+        </a>
       </p>
 
-      <div className="mt-0.5 text-center">
-        <a
-          href="#/app"
-          className="inline-flex items-center gap-1.5 text-[13px] leading-5 text-muted underline-offset-4 transition-colors hover:text-gold hover:underline"
-        >
-          <span>{t.auth.previewShell}</span>
-          <ArrowForwardIcon className="size-3.5" />
-        </a>
-      </div>
+      {/* A shortcut past sign-in, so it must not ship. */}
+      {import.meta.env.DEV ? (
+        <div className="mt-0.5 text-center">
+          <a
+            href="#/app"
+            className="inline-flex items-center gap-1.5 text-[13px] leading-5 text-muted underline-offset-4 transition-colors hover:text-gold hover:underline"
+          >
+            <span>{t.auth.previewShell}</span>
+            <ArrowForwardIcon className="size-3.5" />
+          </a>
+        </div>
+      ) : null}
     </AuthLayout>
   );
 }

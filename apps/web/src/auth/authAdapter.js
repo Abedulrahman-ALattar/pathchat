@@ -1,4 +1,4 @@
-export const RESET_PREVIEW_MODES = ['ready', 'loading', 'error'];
+export const RESET_PREVIEW_MODES = ['ready', 'loading', 'error', 'resend-error'];
 
 export function readResetPreview(hash = window.location.hash) {
   const queryIndex = hash.indexOf('?');
@@ -17,20 +17,25 @@ function wait(ms) {
   });
 }
 
-// Mock adapter until Supabase sends real mail. It resolves the same way for every
-// address: a response must never show whether an account exists.
+// Mock adapter until Supabase Auth is wired. Every call resolves the same way for
+// every address: a response must never show whether an account exists.
 export function createAuthAdapter({ mode = 'ready' } = {}) {
-  async function requestPasswordReset() {
+  let calls = 0;
+
+  async function respond() {
+    calls += 1;
+
     if (mode === 'loading') {
       return new Promise(() => {});
     }
 
     await wait(700);
 
-    if (mode === 'error') {
-      throw new Error('RESET_PREVIEW_ERROR');
+    // 'resend-error' lets the first request through and fails the ones after it.
+    if (mode === 'error' || (mode === 'resend-error' && calls > 1)) {
+      throw new Error('AUTH_PREVIEW_ERROR');
     }
   }
 
-  return { requestPasswordReset };
+  return { signIn: respond, signUp: respond, requestPasswordReset: respond, setNewPassword: respond };
 }

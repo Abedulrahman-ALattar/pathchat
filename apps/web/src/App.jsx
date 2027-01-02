@@ -6,6 +6,8 @@ import AuthPage from './pages/AuthPage.jsx';
 import ChannelsPage from './pages/ChannelsPage.jsx';
 import FlowPage from './pages/FlowPage.jsx';
 import InboxPage from './pages/InboxPage.jsx';
+import LegalPage from './pages/LegalPage.jsx';
+import NewPasswordPage from './pages/NewPasswordPage.jsx';
 import ResetPasswordPage from './pages/ResetPasswordPage.jsx';
 import ShellHome from './pages/ShellHome.jsx';
 
@@ -18,12 +20,20 @@ const SECTION_KEYS = new Set([
   'settings',
 ]);
 
-function readRoute() {
-  if (window.location.hash.startsWith('#/reset-password')) {
-    return 'reset';
-  }
+// Order matters: '#/app' is checked first, and only a hash that matches no route
+// at all falls back to sign-up.
+const ROUTES = [
+  ['#/app', 'app'],
+  ['#/signin', 'signin'],
+  ['#/reset-password', 'reset'],
+  ['#/new-password', 'newPassword'],
+  ['#/terms', 'terms'],
+  ['#/privacy', 'privacy'],
+];
 
-  return window.location.hash.startsWith('#/app') ? 'app' : 'auth';
+function readRoute() {
+  const match = ROUTES.find(([prefix]) => window.location.hash.startsWith(prefix));
+  return match ? match[1] : 'signup';
 }
 
 function readHashParams() {
@@ -69,6 +79,14 @@ function FoundationPreview() {
     window.addEventListener('hashchange', handleHashChange);
     return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
+
+  // Give an empty or unknown hash its real URL. Replacing instead of pushing
+  // keeps the Back button from bouncing straight back here.
+  useEffect(() => {
+    if (route === 'signup' && !window.location.hash.startsWith('#/signup')) {
+      window.history.replaceState(null, '', '#/signup');
+    }
+  }, [route]);
 
   function handleNavigate(nextSection) {
     if (nextSection === section) {
@@ -117,7 +135,20 @@ function FoundationPreview() {
     );
   }
 
-  return route === 'reset' ? <ResetPasswordPage /> : <AuthPage />;
+  if (route === 'reset') {
+    return <ResetPasswordPage />;
+  }
+
+  if (route === 'newPassword') {
+    return <NewPasswordPage />;
+  }
+
+  if (route === 'terms' || route === 'privacy') {
+    return <LegalPage page={route} />;
+  }
+
+  // One instance for both modes, so a typed email survives switching between them.
+  return <AuthPage mode={route} />;
 }
 
 export default function App() {

@@ -25,10 +25,15 @@ function Svg({ children, className = '', directional = false, ...props }) {
 export function BrandMark({ className = 'size-6' }) {
   return (
     <svg viewBox="0 0 28 28" fill="none" aria-hidden="true" className={className}>
-      <path d="M14 7v14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-      <circle cx="14" cy="5" r="2.5" stroke="currentColor" strokeWidth="1.75" />
-      <circle cx="14" cy="14" r="2.5" stroke="currentColor" strokeWidth="1.75" />
-      <circle cx="14" cy="23" r="2.5" stroke="currentColor" strokeWidth="1.75" />
+      {/* A winding path between two points: first message to handover. */}
+      <path
+        d="M10 22h8a4 4 0 0 0 0-8h-8a4 4 0 0 1 0-8h8"
+        stroke="currentColor"
+        strokeWidth="2.25"
+        strokeLinecap="round"
+      />
+      <circle cx="7" cy="22" r="3" fill="currentColor" />
+      <circle cx="21" cy="6" r="3" fill="currentColor" />
     </svg>
   );
 }
