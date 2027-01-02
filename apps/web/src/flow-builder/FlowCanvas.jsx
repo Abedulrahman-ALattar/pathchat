@@ -17,7 +17,12 @@ import NodePalette from './NodePalette.jsx';
 import { FLOW_NODE_COMPONENTS } from './nodes/index.js';
 
 const NODE_WIDTH = 236;
-const FIT_VIEW_OPTIONS = Object.freeze({ padding: 0.16, maxZoom: 1 });
+// React Flow reads a bare number here as pixels, not a ratio. The margins keep
+// nodes clear of the palette (top), the hint (bottom) and the controls (sides).
+const FIT_VIEW_OPTIONS = Object.freeze({
+  padding: Object.freeze({ top: '64px', bottom: '48px', x: '56px' }),
+  maxZoom: 1,
+});
 const DEFAULT_EDGE_OPTIONS = Object.freeze({
   type: 'smoothstep',
   markerEnd: { type: MarkerType.ArrowClosed },
@@ -214,6 +219,7 @@ export default function FlowCanvas({
         <Controls
           position={dir === 'rtl' ? 'bottom-right' : 'bottom-left'}
           showInteractive={false}
+          fitViewOptions={FIT_VIEW_OPTIONS}
         />
 
         <Panel
