@@ -128,7 +128,8 @@ export default function ResetPasswordPage() {
               type="submit"
               disabled={sending}
               aria-busy={sending || undefined}
-              className={SUBMIT_BUTTON}
+              // Extra room so the input's focus ring does not crowd the button.
+              className={`${SUBMIT_BUTTON} mt-4`}
             >
               {sending ? <Spinner /> : null}
               {sending ? copy.sending : copy.submit}
