@@ -6,6 +6,7 @@ import {
   MarkerType,
   Panel,
   ReactFlow,
+  useNodesInitialized,
   useReactFlow,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
@@ -52,6 +53,17 @@ export default function FlowCanvas({
   const reactFlow = useReactFlow();
   const canvasRef = useRef(null);
   const selectedNodeId = nodes.find((node) => node.selected)?.id ?? null;
+  const nodesInitialized = useNodesInitialized();
+  const fittedRef = useRef(false);
+
+  // Fit once, after every node has a size. The built-in `fitView` prop runs on the
+  // first measurement, which can be a single node and zooms in on it alone.
+  useEffect(() => {
+    if (nodesInitialized && !fittedRef.current) {
+      fittedRef.current = true;
+      reactFlow.fitView(FIT_VIEW_OPTIONS);
+    }
+  }, [nodesInitialized, reactFlow]);
 
   // Bring a node into view when the user jumps to it from the validation list.
   useEffect(() => {
@@ -190,8 +202,6 @@ export default function FlowCanvas({
         defaultMarkerColor="var(--accent-gold)"
         connectionLineType={ConnectionLineType.SmoothStep}
         connectionLineStyle={CONNECTION_LINE_STYLE}
-        fitView
-        fitViewOptions={FIT_VIEW_OPTIONS}
         minZoom={0.35}
         maxZoom={1.6}
         nodesConnectable
