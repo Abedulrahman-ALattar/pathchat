@@ -6,6 +6,7 @@ import AuthPage from './pages/AuthPage.jsx';
 import ChannelsPage from './pages/ChannelsPage.jsx';
 import FlowPage from './pages/FlowPage.jsx';
 import InboxPage from './pages/InboxPage.jsx';
+import LegalPage from './pages/LegalPage.jsx';
 import ResetPasswordPage from './pages/ResetPasswordPage.jsx';
 import ShellHome from './pages/ShellHome.jsx';
 
@@ -24,6 +25,8 @@ const ROUTES = [
   ['#/app', 'app'],
   ['#/signin', 'signin'],
   ['#/reset-password', 'reset'],
+  ['#/terms', 'terms'],
+  ['#/privacy', 'privacy'],
 ];
 
 function readRoute() {
@@ -132,6 +135,10 @@ function FoundationPreview() {
 
   if (route === 'reset') {
     return <ResetPasswordPage />;
+  }
+
+  if (route === 'terms' || route === 'privacy') {
+    return <LegalPage page={route} />;
   }
 
   // One instance for both modes, so a typed email survives switching between them.

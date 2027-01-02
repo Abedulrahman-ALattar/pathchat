@@ -14,6 +14,7 @@ import AuthLayout, {
 import Checkbox from '../components/auth/Checkbox.jsx';
 import PasswordInput from '../components/auth/PasswordInput.jsx';
 import PasswordStrength from '../components/auth/PasswordStrength.jsx';
+import TermsText from '../components/auth/TermsText.jsx';
 import { createAuthAdapter } from '../auth/authAdapter.js';
 import { useFieldErrors } from '../auth/useFieldErrors.js';
 import { checkEmail, checkNewPassword, checkRequired } from '../auth/validation.js';
@@ -222,7 +223,7 @@ export default function AuthPage({ mode }) {
               checked={termsAccepted}
               onChange={(event) => setTermsAccepted(event.target.checked)}
             />
-            <span>{t.auth.terms}</span>
+            <TermsText />
           </label>
         ) : null}
         <FieldError id={`${idPrefix}-terms`}>{errors.errorFor('terms')}</FieldError>
