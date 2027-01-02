@@ -18,7 +18,7 @@ const CHANNEL_ICONS = {
 };
 
 const FIELDS_BY_TYPE = {
-  whatsapp: ['phoneNumberId', 'accessToken'],
+  whatsapp: ['wabaId', 'phoneNumberId', 'accessToken'],
   telegram: ['botToken'],
 };
 
@@ -26,6 +26,7 @@ export default function ConnectChannelModal({ channelType, onClose, onConnect })
   const { t } = useLocale();
   const idPrefix = useId();
   const [values, setValues] = useState({
+    wabaId: '',
     phoneNumberId: '',
     accessToken: '',
     botToken: '',
@@ -43,6 +44,13 @@ export default function ConnectChannelModal({ channelType, onClose, onConnect })
   const fieldId = (name) => `${idPrefix}-${name}`;
 
   const fieldMeta = {
+    wabaId: {
+      label: t.channels.connect.fields.wabaId,
+      placeholder: t.channels.connect.fields.wabaIdPlaceholder,
+      hint: t.channels.connect.hints.wabaId,
+      type: 'text',
+      inputMode: 'numeric',
+    },
     phoneNumberId: {
       label: t.channels.connect.fields.phoneNumberId,
       placeholder: t.channels.connect.fields.phoneNumberIdPlaceholder,
@@ -99,7 +107,11 @@ export default function ConnectChannelModal({ channelType, onClose, onConnect })
     const credentials =
       channelType === 'telegram'
         ? { botToken: values.botToken.trim() }
-        : { phoneNumberId: values.phoneNumberId, accessToken: values.accessToken };
+        : {
+            wabaId: values.wabaId.trim(),
+            phoneNumberId: values.phoneNumberId.trim(),
+            accessToken: values.accessToken.trim(),
+          };
     const result = await onConnect(channelType, credentials);
 
     if (result?.ok || result?.channel) {

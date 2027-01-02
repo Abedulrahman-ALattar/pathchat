@@ -56,9 +56,8 @@ function hasRequiredCredentials(type, credentials) {
     return String(values.botToken ?? '').trim().length > 0;
   }
 
-  return (
-    String(values.phoneNumberId ?? '').trim().length > 0 &&
-    String(values.accessToken ?? '').trim().length > 0
+  return ['wabaId', 'phoneNumberId', 'accessToken'].every(
+    (name) => String(values[name] ?? '').trim().length > 0,
   );
 }
 

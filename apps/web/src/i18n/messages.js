@@ -291,10 +291,12 @@ export const messages = {
           telegram: 'ربط تيليجرام',
         },
         description: {
-          whatsapp: 'أدخل معرّف رقم الهاتف ورمز الوصول لربط واتساب للأعمال.',
+          whatsapp: 'أكمل خطوات Meta ثم أدخل بيانات حساب واتساب للأعمال.',
           telegram: 'أدخل رمز بوت تيليجرام لربط البوت واستقبال المحادثات.',
         },
         fields: {
+          wabaId: 'معرّف حساب واتساب للأعمال (WABA ID)',
+          wabaIdPlaceholder: '102290129340398',
           phoneNumberId: 'معرّف رقم الهاتف',
           phoneNumberIdPlaceholder: '123456789012345',
           accessToken: 'رمز الوصول',
@@ -303,6 +305,7 @@ export const messages = {
           botTokenPlaceholder: '123456789:AA...',
         },
         hints: {
+          wabaId: 'تجده في صفحة إعداد الـ API داخل تطبيق Meta.',
           phoneNumberId: 'تجده في إعدادات واتساب للأعمال داخل Meta.',
           accessToken: 'أنشئ رمز وصول دائم من تطبيق Meta.',
           botToken: 'أنشئ بوتًا عبر @BotFather وانسخ الرمز.',
@@ -310,6 +313,28 @@ export const messages = {
         },
         opensInNewTab: '(يفتح في تبويب جديد)',
         steps: {
+          whatsapp: [
+            {
+              title: 'جهّز حساب Meta Business',
+              body: 'أنشئ حساب أعمال أو استخدم حسابك الحالي ووثّقه.',
+              href: 'https://business.facebook.com',
+              linkLabel: 'فتح Meta Business',
+            },
+            {
+              title: 'أنشئ تطبيقًا وأضف واتساب',
+              body: 'من لوحة المطورين أنشئ تطبيق أعمال وأضف منتج WhatsApp.',
+              href: 'https://developers.facebook.com/apps',
+              linkLabel: 'فتح لوحة المطورين',
+            },
+            {
+              title: 'أنشئ رمز وصول دائمًا',
+              body: 'أنشئ مستخدم نظام وامنحه صلاحيات واتساب، ثم أنشئ الرمز.',
+            },
+            {
+              title: 'اضبط الـ Webhook',
+              body: 'ألصق عنوان الاستدعاء ورمز التحقق أدناه في إعدادات Webhooks.',
+            },
+          ],
           telegram: [
             {
               title: 'افتح BotFather',
@@ -329,6 +354,8 @@ export const messages = {
         },
         validation: {
           required: 'هذا الحقل مطلوب.',
+          metaIdFormat: 'المعرّف أرقام فقط.',
+          accessTokenFormat: 'رمز الوصول غير مكتمل أو يحتوي مسافات.',
           botTokenFormat: 'صيغة الرمز غير صحيحة. تبدأ بأرقام ثم نقطتين ثم الرمز.',
         },
       },
@@ -740,10 +767,12 @@ export const messages = {
           telegram: 'Connect Telegram',
         },
         description: {
-          whatsapp: 'Enter your phone number ID and access token to connect WhatsApp Business.',
+          whatsapp: 'Finish the Meta steps, then enter your WhatsApp Business details.',
           telegram: 'Enter your Telegram bot token to connect the bot and receive conversations.',
         },
         fields: {
+          wabaId: 'WhatsApp Business Account ID (WABA ID)',
+          wabaIdPlaceholder: '102290129340398',
           phoneNumberId: 'Phone number ID',
           phoneNumberIdPlaceholder: '123456789012345',
           accessToken: 'Access token',
@@ -752,6 +781,7 @@ export const messages = {
           botTokenPlaceholder: '123456789:AA...',
         },
         hints: {
+          wabaId: 'Find it on the API setup page of your Meta app.',
           phoneNumberId: 'Find it in your WhatsApp Business settings in Meta.',
           accessToken: 'Create a permanent access token from your Meta app.',
           botToken: 'Create a bot with @BotFather and copy the token.',
@@ -759,6 +789,28 @@ export const messages = {
         },
         opensInNewTab: '(opens in a new tab)',
         steps: {
+          whatsapp: [
+            {
+              title: 'Set up a Meta Business account',
+              body: 'Create a business account or use yours, and verify it.',
+              href: 'https://business.facebook.com',
+              linkLabel: 'Open Meta Business',
+            },
+            {
+              title: 'Create an app and add WhatsApp',
+              body: 'In the developer dashboard, create a business app and add the WhatsApp product.',
+              href: 'https://developers.facebook.com/apps',
+              linkLabel: 'Open the developer dashboard',
+            },
+            {
+              title: 'Create a permanent access token',
+              body: 'Add a system user, grant it WhatsApp permissions, then generate the token.',
+            },
+            {
+              title: 'Set up the webhook',
+              body: 'Paste the callback URL and verify token below into the Webhooks settings.',
+            },
+          ],
           telegram: [
             {
               title: 'Open BotFather',
@@ -778,6 +830,8 @@ export const messages = {
         },
         validation: {
           required: 'This field is required.',
+          metaIdFormat: 'The ID is digits only.',
+          accessTokenFormat: 'The access token is incomplete or contains spaces.',
           botTokenFormat: 'That is not a bot token. It is digits, a colon, then the secret.',
         },
       },
