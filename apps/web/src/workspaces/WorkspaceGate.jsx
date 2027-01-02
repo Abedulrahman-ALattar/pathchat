@@ -1,3 +1,4 @@
+import { signOut } from '../auth/authAdapter.js';
 import LoadingScreen from '../components/LoadingScreen.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useLocale } from '../context/LocaleContext.jsx';
@@ -28,6 +29,13 @@ export default function WorkspaceGate({ children }) {
             className="mt-5 inline-flex h-10 items-center justify-center rounded-base bg-gold px-4 text-sm font-semibold text-gold-ink transition-opacity hover:opacity-90"
           >
             {t.workspace.retry}
+          </button>
+          <button
+            type="button"
+            onClick={() => signOut().catch(() => {})}
+            className="mt-3 block w-full text-[13px] font-semibold text-gold underline-offset-4 hover:underline"
+          >
+            {t.topbar.signOut}
           </button>
         </section>
       </div>

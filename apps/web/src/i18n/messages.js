@@ -22,6 +22,7 @@ export const messages = {
       settings: 'الإعدادات',
     },
     topbar: {
+      signOut: 'تسجيل الخروج',
       workspaceLabel: 'مساحة العمل',
       switchToLight: 'التبديل إلى الوضع الفاتح',
       switchToDark: 'التبديل إلى الوضع الداكن',
@@ -543,6 +544,7 @@ export const messages = {
       settings: 'Settings',
     },
     topbar: {
+      signOut: 'Sign out',
       workspaceLabel: 'Workspace',
       switchToLight: 'Switch to light mode',
       switchToDark: 'Switch to dark mode',
