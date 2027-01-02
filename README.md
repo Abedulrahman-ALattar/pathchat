@@ -12,7 +12,7 @@ path-chat/
 ├─ packages/
 │  └─ shared/       # Shared conversation states
 ├─ supabase/
-│  └─ migrations/   # Empty, ready for future SQL migrations
+│  └─ migrations/   # SQL schema and security rules, run in name order
 ├─ .env.example
 ├─ .gitignore
 └─ package.json
