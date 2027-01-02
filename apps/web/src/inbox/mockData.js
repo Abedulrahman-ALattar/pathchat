@@ -17,8 +17,76 @@ function createMessages(now, entries) {
   }));
 }
 
+function daysAgo(now, days) {
+  return minutesAgo(now, days * 24 * 60);
+}
+
+// Contact profile data keyed by conversation id. Contacts without an entry have
+// no tags, notes, or earlier conversations, which covers the panel's empty states.
+function createContactDetails(now) {
+  return {
+    'conv-noura': {
+      tags: [
+        { id: 'noura-tag-1', label: localized('عميلة دائمة', 'Returning customer') },
+        { id: 'noura-tag-2', label: localized('توصيل', 'Delivery') },
+      ],
+      notes: [
+        {
+          id: 'noura-note-1',
+          author: AGENT_NAME,
+          at: daysAgo(now, 12),
+          body: localized('تفضّل التوصيل بعد الساعة 4 عصرًا.', 'Prefers delivery after 4 PM.'),
+        },
+      ],
+      history: [
+        {
+          id: 'noura-past-1',
+          channel: 'whatsapp',
+          at: daysAgo(now, 12),
+          summary: localized('استفسار عن مواعيد التوصيل', 'Asked about delivery times'),
+        },
+        {
+          id: 'noura-past-2',
+          channel: 'whatsapp',
+          at: daysAgo(now, 40),
+          summary: localized('تأكيد طلب أقداح القهوة', 'Confirmed a coffee cup order'),
+        },
+      ],
+    },
+    'conv-khalid': {
+      telegramId: '512874039',
+      tags: [{ id: 'khalid-tag-1', label: localized('استبدال', 'Exchange') }],
+      history: [
+        {
+          id: 'khalid-past-1',
+          channel: 'telegram',
+          at: daysAgo(now, 25),
+          summary: localized('سؤال عن جدول المقاسات', 'Asked about the size chart'),
+        },
+      ],
+    },
+    'conv-abdullah': { telegramId: '648201557' },
+    'conv-mohammed': { telegramId: '733190482' },
+  };
+}
+
+function withContactDetails(conversations, now) {
+  const details = createContactDetails(now);
+
+  return conversations.map((conversation) => ({
+    ...conversation,
+    customer: {
+      tags: [],
+      notes: [],
+      history: [],
+      ...details[conversation.id],
+      ...conversation.customer,
+    },
+  }));
+}
+
 export function createMockConversations(now = Date.now()) {
-  return [
+  const conversations = [
     {
       id: 'conv-noura',
       channel: 'whatsapp',
@@ -395,4 +463,6 @@ export function createMockConversations(now = Date.now()) {
       ]),
     },
   ];
+
+  return withContactDetails(conversations, now);
 }

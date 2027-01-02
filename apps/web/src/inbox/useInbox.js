@@ -127,6 +127,24 @@ export function useInbox() {
     [adapter, replaceConversation],
   );
 
+  // Contact edits resolve to null on failure so the panel can show an error.
+  const updateContact = useCallback(
+    async (method, id, value) => {
+      try {
+        const updated = await adapter[method](id, value);
+
+        if (mountedRef.current) {
+          replaceConversation(updated);
+        }
+
+        return updated;
+      } catch {
+        return null;
+      }
+    },
+    [adapter, replaceConversation],
+  );
+
   const filteredConversations = useMemo(
     () =>
       conversations.filter(
@@ -161,5 +179,8 @@ export function useInbox() {
     showList,
     transition,
     sendMessage,
+    addTag: (id, label) => updateContact('addTag', id, label),
+    removeTag: (id, tagId) => updateContact('removeTag', id, tagId),
+    addNote: (id, body) => updateContact('addNote', id, body),
   };
 }

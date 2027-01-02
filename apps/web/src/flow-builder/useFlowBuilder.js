@@ -1,7 +1,7 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { EdgeChangeset, NodeChangeset } from '@xyflow/react';
 import { useLocale } from '../context/LocaleContext.jsx';
-import { createFlowAdapter } from './flowAdapter.js';
+import { createFlowAdapter, readFlowPreview } from './flowAdapter.js';
 import {
   createEdge,
   createNode,
@@ -26,21 +26,64 @@ function applyChanges(changes, elements, ChangesetClass) {
 
 export function useFlowBuilder() {
   const { locale } = useLocale();
-  const [adapter] = useState(() => createFlowAdapter({ locale }));
-  const [initialFlow] = useState(() => adapter.getFlow());
+  const [adapter] = useState(() => createFlowAdapter({ locale, mode: readFlowPreview() }));
+  const [status, setStatus] = useState('loading');
   const [record, setRecord] = useState({
-    name: initialFlow.name,
-    published: initialFlow.published,
-    publishedAt: initialFlow.publishedAt,
-    updatedAt: initialFlow.updatedAt,
+    name: '',
+    published: false,
+    publishedAt: null,
+    updatedAt: null,
   });
-  const [nodes, setNodes] = useState(initialFlow.graph.nodes);
-  const [edges, setEdges] = useState(initialFlow.graph.edges);
+  const [nodes, setNodes] = useState([]);
+  const [edges, setEdges] = useState([]);
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(null);
   const [feedback, setFeedback] = useState(null);
   const revisionRef = useRef(0);
   const busyRef = useRef(false);
+
+  const load = useCallback(
+    async ({ retry = false, isCurrent = () => true } = {}) => {
+      setStatus('loading');
+
+      try {
+        const { graph, ...loaded } = await adapter.fetchFlow({ retry });
+
+        if (!isCurrent()) {
+          return;
+        }
+
+        setRecord({
+          name: loaded.name,
+          published: loaded.published,
+          publishedAt: loaded.publishedAt,
+          updatedAt: loaded.updatedAt,
+        });
+        setNodes(graph.nodes);
+        setEdges(graph.edges);
+        setStatus('ready');
+      } catch {
+        if (isCurrent()) {
+          setStatus('error');
+        }
+      }
+    },
+    [adapter],
+  );
+
+  useEffect(() => {
+    // Ignore the result if the page was left before the flow arrived.
+    let active = true;
+    load({ isCurrent: () => active });
+
+    return () => {
+      active = false;
+    };
+  }, [load]);
+
+  const retry = useCallback(() => {
+    load({ retry: true });
+  }, [load]);
 
   const markEdited = useCallback(() => {
     revisionRef.current += 1;
@@ -251,6 +294,8 @@ export function useFlowBuilder() {
   }, [adapter, edges, nodes, record.name]);
 
   return {
+    status,
+    retry,
     name: record.name,
     published: record.published,
     nodes,
