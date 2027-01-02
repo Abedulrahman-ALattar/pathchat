@@ -6,8 +6,9 @@ import ContactPanel from '../components/inbox/ContactPanel.jsx';
 import ConversationList from '../components/inbox/ConversationList.jsx';
 import { InboxErrorState, InboxSkeleton } from '../components/inbox/InboxStates.jsx';
 
-// Matches Tailwind's xl breakpoint, where the panel becomes its own column.
-const WIDE_QUERY = '(min-width: 1280px)';
+// Higher than the xl breakpoint on purpose: from 1280px an opened panel is its
+// own column, but below 1440px it would crowd the chat if shown by default.
+const WIDE_QUERY = '(min-width: 1440px)';
 
 // Open by default on wide screens only. Crossing the breakpoint resets it so the
 // panel never suddenly covers the chat after a window resize.
