@@ -53,6 +53,16 @@ export const messages = {
       terms: 'أوافق على {terms} و{privacy}',
       termsLink: 'شروط الاستخدام',
       privacyLink: 'سياسة الخصوصية',
+      newPassword: {
+        title: 'عيّن كلمة مرور جديدة',
+        subtitle: 'اختر كلمة مرور لم تستخدمها من قبل.',
+        password: 'كلمة المرور الجديدة',
+        confirm: 'تأكيد كلمة المرور',
+        submit: 'حفظ كلمة المرور',
+        expiredTitle: 'انتهت صلاحية الرابط',
+        expiredBody: 'لم يعد رابط إعادة التعيين صالحًا. اطلب رابطًا جديدًا للمتابعة.',
+        requestNew: 'طلب رابط جديد',
+      },
       legal: {
         termsTitle: 'شروط الاستخدام',
         privacyTitle: 'سياسة الخصوصية',
@@ -471,6 +481,16 @@ export const messages = {
       terms: 'I agree to the {terms} and {privacy}',
       termsLink: 'Terms of Service',
       privacyLink: 'Privacy Policy',
+      newPassword: {
+        title: 'Set a new password',
+        subtitle: "Choose a password you haven't used before.",
+        password: 'New password',
+        confirm: 'Confirm password',
+        submit: 'Save password',
+        expiredTitle: 'This link has expired',
+        expiredBody: 'The reset link is no longer valid. Request a new one to continue.',
+        requestNew: 'Request a new link',
+      },
       legal: {
         termsTitle: 'Terms of Service',
         privacyTitle: 'Privacy Policy',

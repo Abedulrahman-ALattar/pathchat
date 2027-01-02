@@ -7,6 +7,7 @@ import ChannelsPage from './pages/ChannelsPage.jsx';
 import FlowPage from './pages/FlowPage.jsx';
 import InboxPage from './pages/InboxPage.jsx';
 import LegalPage from './pages/LegalPage.jsx';
+import NewPasswordPage from './pages/NewPasswordPage.jsx';
 import ResetPasswordPage from './pages/ResetPasswordPage.jsx';
 import ShellHome from './pages/ShellHome.jsx';
 
@@ -25,6 +26,7 @@ const ROUTES = [
   ['#/app', 'app'],
   ['#/signin', 'signin'],
   ['#/reset-password', 'reset'],
+  ['#/new-password', 'newPassword'],
   ['#/terms', 'terms'],
   ['#/privacy', 'privacy'],
 ];
@@ -135,6 +137,10 @@ function FoundationPreview() {
 
   if (route === 'reset') {
     return <ResetPasswordPage />;
+  }
+
+  if (route === 'newPassword') {
+    return <NewPasswordPage />;
   }
 
   if (route === 'terms' || route === 'privacy') {

@@ -37,5 +37,5 @@ export function createAuthAdapter({ mode = 'ready' } = {}) {
     }
   }
 
-  return { signIn: respond, signUp: respond, requestPasswordReset: respond };
+  return { signIn: respond, signUp: respond, requestPasswordReset: respond, setNewPassword: respond };
 }
