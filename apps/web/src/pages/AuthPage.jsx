@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import {
   ArrowForwardIcon,
   EyeIcon,
@@ -53,13 +53,9 @@ function PasswordStrength({ strength }) {
   );
 }
 
-export default function AuthPage() {
+export default function AuthPage({ mode }) {
   const { t } = useLocale();
   const idPrefix = useId();
-  // "#/signin" is where the reset page links back to.
-  const [mode, setMode] = useState(() =>
-    window.location.hash.startsWith('#/signin') ? 'signin' : 'signup',
-  );
   const [fullName, setFullName] = useState('');
   const [companyName, setCompanyName] = useState('');
   const [email, setEmail] = useState('');
@@ -85,11 +81,12 @@ export default function AuthPage() {
     setNotice(true);
   }
 
-  function switchMode(nextMode) {
-    setMode(nextMode);
-    setNotice(false);
+  // The email carries over between modes; the password and messages do not.
+  useEffect(() => {
+    setPassword('');
     setShowPassword(false);
-  }
+    setNotice(false);
+  }, [mode]);
 
   return (
     <AuthLayout>
@@ -242,13 +239,12 @@ export default function AuthPage() {
 
       <p className="mt-2.5 text-center text-[13px] leading-5 text-muted">
         {isSignUp ? t.auth.haveAccount : t.auth.noAccount}{' '}
-        <button
-          type="button"
-          onClick={() => switchMode(isSignUp ? 'signin' : 'signup')}
+        <a
+          href={isSignUp ? '#/signin' : '#/signup'}
           className="font-medium text-gold underline-offset-4 hover:underline"
         >
           {isSignUp ? t.auth.switchToSignIn : t.auth.switchToSignUp}
-        </button>
+        </a>
       </p>
 
       <div className="mt-0.5 text-center">

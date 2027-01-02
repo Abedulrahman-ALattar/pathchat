@@ -18,12 +18,17 @@ const SECTION_KEYS = new Set([
   'settings',
 ]);
 
-function readRoute() {
-  if (window.location.hash.startsWith('#/reset-password')) {
-    return 'reset';
-  }
+// Order matters: '#/app' is checked first, and only a hash that matches no route
+// at all falls back to sign-up.
+const ROUTES = [
+  ['#/app', 'app'],
+  ['#/signin', 'signin'],
+  ['#/reset-password', 'reset'],
+];
 
-  return window.location.hash.startsWith('#/app') ? 'app' : 'auth';
+function readRoute() {
+  const match = ROUTES.find(([prefix]) => window.location.hash.startsWith(prefix));
+  return match ? match[1] : 'signup';
 }
 
 function readHashParams() {
@@ -69,6 +74,14 @@ function FoundationPreview() {
     window.addEventListener('hashchange', handleHashChange);
     return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
+
+  // Give an empty or unknown hash its real URL. Replacing instead of pushing
+  // keeps the Back button from bouncing straight back here.
+  useEffect(() => {
+    if (route === 'signup' && !window.location.hash.startsWith('#/signup')) {
+      window.history.replaceState(null, '', '#/signup');
+    }
+  }, [route]);
 
   function handleNavigate(nextSection) {
     if (nextSection === section) {
@@ -117,7 +130,12 @@ function FoundationPreview() {
     );
   }
 
-  return route === 'reset' ? <ResetPasswordPage /> : <AuthPage />;
+  if (route === 'reset') {
+    return <ResetPasswordPage />;
+  }
+
+  // One instance for both modes, so a typed email survives switching between them.
+  return <AuthPage mode={route} />;
 }
 
 export default function App() {
