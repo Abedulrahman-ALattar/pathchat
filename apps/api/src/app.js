@@ -1,15 +1,11 @@
 import express from 'express';
 import cors from 'cors';
-
-const allowedOrigins = (process.env.CORS_ORIGIN || 'http://localhost:5173')
-  .split(',')
-  .map((origin) => origin.trim())
-  .filter(Boolean);
+import { env } from './config/env.js';
 
 // Builds the app without opening a port, so tests can import it later.
 export const app = express();
 
-app.use(cors({ origin: allowedOrigins }));
+app.use(cors({ origin: env.corsOrigins }));
 app.use(express.json());
 
 app.get('/health', (_req, res) => {
