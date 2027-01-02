@@ -1,18 +1,20 @@
 import { useId, useRef, useState } from 'react';
-import { createAuthAdapter, readResetPreview } from '../auth/authAdapter.js';
+import { setNewPassword } from '../auth/authAdapter.js';
 import { useFieldErrors } from '../auth/useFieldErrors.js';
 import { checkConfirmation, checkNewPassword } from '../auth/validation.js';
 import AuthLayout, {
   AUTH_LINK,
   Field,
+  FormAlert,
   Spinner,
   SUBMIT_BUTTON,
 } from '../components/auth/AuthLayout.jsx';
 import PasswordInput from '../components/auth/PasswordInput.jsx';
 import PasswordStrength from '../components/auth/PasswordStrength.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
 import { useLocale } from '../context/LocaleContext.jsx';
 
-// "?expired=1" previews a stale link until Supabase reports it for real.
+// Set by auth/redirect.js when the reset link could not be used.
 function isExpiredLink() {
   const query = window.location.hash.split('?')[1] ?? '';
   return new URLSearchParams(query).get('expired') === '1';
@@ -21,11 +23,11 @@ function isExpiredLink() {
 function NewPasswordForm() {
   const { t } = useLocale();
   const id = useId();
-  const [adapter] = useState(() => createAuthAdapter({ mode: readResetPreview() }));
   const [password, setPassword] = useState('');
   const [confirmation, setConfirmation] = useState('');
   const [sending, setSending] = useState(false);
-  const [notice, setNotice] = useState(false);
+  // A key of t.auth.errors.
+  const [failure, setFailure] = useState(null);
   const pendingRef = useRef(false);
   const errors = useFieldErrors(
     {
@@ -43,7 +45,7 @@ function NewPasswordForm() {
       return;
     }
 
-    setNotice(false);
+    setFailure(null);
 
     if (!errors.validateAll()) {
       return;
@@ -53,13 +55,13 @@ function NewPasswordForm() {
     setSending(true);
 
     try {
-      await adapter.setNewPassword();
-    } catch {
-      // The notice below covers a failed save too: nothing is stored yet.
+      await setNewPassword(password);
+      window.location.replace('#/app');
+    } catch (error) {
+      setFailure(error.key ?? 'generic');
     } finally {
       pendingRef.current = false;
       setSending(false);
-      setNotice(true);
     }
   }
 
@@ -107,11 +109,7 @@ function NewPasswordForm() {
           {sending ? t.auth.working : copy.submit}
         </button>
 
-        {notice ? (
-          <p role="status" className="text-start text-[13px] leading-5 text-muted">
-            {import.meta.env.DEV ? t.auth.notWired : t.auth.unavailable}
-          </p>
-        ) : null}
+        <FormAlert>{failure ? t.auth.errors[failure] : null}</FormAlert>
       </form>
     </>
   );
@@ -119,7 +117,10 @@ function NewPasswordForm() {
 
 export default function NewPasswordPage() {
   const { t } = useLocale();
-  const [expired] = useState(isExpiredLink);
+  const { status } = useAuth();
+  const [badLink] = useState(isExpiredLink);
+  // Without a session there is no account whose password could be changed.
+  const expired = badLink || status === 'signedOut';
   const copy = t.auth.newPassword;
 
   return (

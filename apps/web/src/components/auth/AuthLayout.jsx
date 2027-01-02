@@ -1,7 +1,7 @@
 import BrandLockup from '../BrandLockup.jsx';
 import LangToggle from '../LangToggle.jsx';
 import ThemeToggle from '../ThemeToggle.jsx';
-import { AgentsIcon, BotIcon, UserIcon } from '../icons.jsx';
+import { AgentsIcon, AlertIcon, BotIcon, UserIcon } from '../icons.jsx';
 import { useLocale } from '../../context/LocaleContext.jsx';
 
 // 44px controls are part of the compact vertical budget that fits 1366x600.
@@ -48,6 +48,19 @@ export function FieldError({ id, children }) {
   return children ? (
     <p id={`${id}-error`} role="alert" className="mt-1 text-start text-xs leading-5 text-error">
       {children}
+    </p>
+  ) : null;
+}
+
+// For a problem with the whole request rather than with one field.
+export function FormAlert({ children }) {
+  return children ? (
+    <p
+      role="alert"
+      className="mt-3 flex items-start gap-2 rounded-base border border-error/30 bg-error/10 px-3 py-2 text-start text-[13px] leading-5 text-error"
+    >
+      <AlertIcon className="mt-0.5 size-4 shrink-0" />
+      <span>{children}</span>
     </p>
   ) : null;
 }

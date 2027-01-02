@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import AppShell from './components/AppShell.jsx';
+import LoadingScreen from './components/LoadingScreen.jsx';
+import { AuthProvider, useAuth } from './context/AuthContext.jsx';
 import { LocaleProvider } from './context/LocaleContext.jsx';
 import { ThemeProvider } from './context/ThemeContext.jsx';
 import AuthPage from './pages/AuthPage.jsx';
@@ -54,8 +56,9 @@ function readSectionFromHash() {
   return SECTION_KEYS.has(section) ? section : 'inbox';
 }
 
-// Foundation preview router: auth by default, app shell at #/app.
-function FoundationPreview() {
+// Hash router: auth pages by default, app shell at #/app.
+function Router() {
+  const { status } = useAuth();
   const [route, setRoute] = useState(readRoute);
   const [section, setSection] = useState(readSectionFromHash);
 
@@ -88,6 +91,16 @@ function FoundationPreview() {
     }
   }, [route]);
 
+  // Someone already signed in has no use for the sign-up and sign-in forms.
+  const guestOnly = route === 'signup' || route === 'signin';
+  const redirect = status === 'signedIn' && guestOnly ? '#/app' : null;
+
+  useEffect(() => {
+    if (redirect) {
+      window.location.replace(redirect);
+    }
+  }, [redirect]);
+
   function handleNavigate(nextSection) {
     if (nextSection === section) {
       return;
@@ -113,6 +126,13 @@ function FoundationPreview() {
     if (window.location.hash !== nextHash) {
       window.history.replaceState(null, '', nextHash);
     }
+  }
+
+  // Wait for the session before showing a page that depends on it.
+  const needsSession = guestOnly || route === 'app' || route === 'newPassword';
+
+  if (redirect || (status === 'loading' && needsSession)) {
+    return <LoadingScreen />;
   }
 
   if (route === 'app') {
@@ -155,7 +175,9 @@ export default function App() {
   return (
     <ThemeProvider>
       <LocaleProvider>
-        <FoundationPreview />
+        <AuthProvider>
+          <Router />
+        </AuthProvider>
       </LocaleProvider>
     </ThemeProvider>
   );

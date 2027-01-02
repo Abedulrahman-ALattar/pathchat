@@ -1,12 +1,10 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import {
-  ArrowForwardIcon,
-  GoogleIcon,
-} from '../components/icons.jsx';
+import { GoogleIcon } from '../components/icons.jsx';
 import AuthLayout, {
   AUTH_LINK,
   Field,
   FieldError,
+  FormAlert,
   inputClass,
   Spinner,
   SUBMIT_BUTTON,
@@ -15,25 +13,32 @@ import Checkbox from '../components/auth/Checkbox.jsx';
 import PasswordInput from '../components/auth/PasswordInput.jsx';
 import PasswordStrength from '../components/auth/PasswordStrength.jsx';
 import TermsText from '../components/auth/TermsText.jsx';
-import { createAuthAdapter } from '../auth/authAdapter.js';
+import { signIn, signUp } from '../auth/authAdapter.js';
 import { useFieldErrors } from '../auth/useFieldErrors.js';
 import { checkEmail, checkNewPassword, checkRequired } from '../auth/validation.js';
 import { useLocale } from '../context/LocaleContext.jsx';
+
+// Set when an email link could not be used.
+function hasBadLink() {
+  return window.location.hash.includes('link=invalid');
+}
 
 // Turn on once Google sign-in is actually connected.
 const GOOGLE_SIGN_IN_ENABLED = false;
 
 export default function AuthPage({ mode }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const idPrefix = useId();
   const [fullName, setFullName] = useState('');
   const [companyName, setCompanyName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [termsAccepted, setTermsAccepted] = useState(false);
-  const [notice, setNotice] = useState(false);
+  // A key of t.auth.errors.
+  const [failure, setFailure] = useState(() => (hasBadLink() ? 'linkInvalid' : null));
+  // The address waiting for confirmation, once sign-up succeeded.
+  const [confirmEmail, setConfirmEmail] = useState(null);
   const [sending, setSending] = useState(false);
-  const [adapter] = useState(() => createAuthAdapter());
   // A ref, because a second submit can arrive before `sending` has rendered.
   // It also lets a mode switch discard the answer to the form that was left.
   const requestRef = useRef(null);
@@ -65,7 +70,7 @@ export default function AuthPage({ mode }) {
       return;
     }
 
-    setNotice(false);
+    setFailure(null);
 
     if (!errors.validateAll()) {
       return;
@@ -74,27 +79,76 @@ export default function AuthPage({ mode }) {
     const request = Symbol('auth');
     requestRef.current = request;
     setSending(true);
-    await (isSignUp ? adapter.signUp() : adapter.signIn());
+
+    let needsConfirmation = false;
+    let problem = null;
+
+    try {
+      if (isSignUp) {
+        ({ needsConfirmation } = await signUp({
+          email: email.trim(),
+          password,
+          fullName: fullName.trim(),
+          companyName: companyName.trim(),
+          locale,
+        }));
+      } else {
+        await signIn({ email: email.trim(), password });
+      }
+      // A successful sign-in needs nothing more: the router opens the app.
+    } catch (error) {
+      problem = error.key ?? 'generic';
+    }
 
     if (requestRef.current === request) {
       requestRef.current = null;
       setSending(false);
-      setNotice(true);
+      setFailure(problem);
+
+      if (needsConfirmation) {
+        setConfirmEmail(email.trim());
+      }
     }
   }
 
   function handleGoogle() {
-    setNotice(true);
+    setFailure('generic');
   }
 
   // The email carries over between modes; the password and messages do not.
+  const previousMode = useRef(mode);
   useEffect(() => {
+    if (previousMode.current === mode) {
+      return;
+    }
+
+    previousMode.current = mode;
     setPassword('');
-    setNotice(false);
+    setFailure(null);
+    setConfirmEmail(null);
     resetErrors();
     requestRef.current = null;
     setSending(false);
   }, [mode, resetErrors]);
+
+  if (confirmEmail) {
+    return (
+      <AuthLayout>
+        <h1 className="text-2xl font-semibold leading-8 tracking-tight text-ink">
+          {t.auth.confirm.title}
+        </h1>
+        <p role="status" className="mt-2 text-sm leading-6 text-muted">
+          {t.auth.confirm.body}
+        </p>
+        <p className="mt-1 break-all text-start text-sm font-semibold text-ink">
+          <bdi dir="ltr">{confirmEmail}</bdi>
+        </p>
+        <a href="#/signin" className={`${SUBMIT_BUTTON} mt-4`}>
+          {t.auth.reset.back}
+        </a>
+      </AuthLayout>
+    );
+  }
 
   return (
     <AuthLayout>
@@ -240,12 +294,7 @@ export default function AuthPage({ mode }) {
           {sending ? t.auth.working : isSignUp ? t.auth.submitSignUp : t.auth.submitSignIn}
         </button>
 
-        {notice ? (
-          <p role="status" className="mt-2 text-start text-[13px] leading-5 text-muted">
-            {/* Developers get the real reason; visitors get a neutral message. */}
-            {import.meta.env.DEV ? t.auth.notWired : t.auth.unavailable}
-          </p>
-        ) : null}
+        <FormAlert>{failure ? t.auth.errors[failure] : null}</FormAlert>
       </form>
 
       <p className="mt-2.5 text-center text-[13px] leading-5 text-muted">
@@ -257,19 +306,6 @@ export default function AuthPage({ mode }) {
           {isSignUp ? t.auth.switchToSignIn : t.auth.switchToSignUp}
         </a>
       </p>
-
-      {/* A shortcut past sign-in, so it must not ship. */}
-      {import.meta.env.DEV ? (
-        <div className="mt-0.5 text-center">
-          <a
-            href="#/app"
-            className="inline-flex items-center gap-1.5 text-[13px] leading-5 text-muted underline-offset-4 transition-colors hover:text-gold hover:underline"
-          >
-            <span>{t.auth.previewShell}</span>
-            <ArrowForwardIcon className="size-3.5" />
-          </a>
-        </div>
-      ) : null}
     </AuthLayout>
   );
 }
