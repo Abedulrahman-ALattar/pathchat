@@ -67,7 +67,12 @@ function NewPasswordForm() {
     <>
       <p className="mt-1 text-sm leading-5 text-muted">{copy.subtitle}</p>
       <form className="mt-4 flex flex-col gap-2" onSubmit={handleSubmit} noValidate>
-        <Field id={`${id}-password`} label={copy.password} error={errors.errorFor('password')}>
+        <Field
+          id={`${id}-password`}
+          label={copy.password}
+          error={errors.errorFor('password')}
+          footer={<PasswordStrength password={password} />}
+        >
           <PasswordInput
             {...errors.fieldProps('password')}
             name="password"
@@ -76,7 +81,6 @@ function NewPasswordForm() {
             value={password}
             onChange={(event) => setPassword(event.target.value)}
           />
-          <PasswordStrength password={password} />
         </Field>
 
         <Field

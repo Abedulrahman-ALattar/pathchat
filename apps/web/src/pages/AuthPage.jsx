@@ -189,6 +189,18 @@ export default function AuthPage({ mode }) {
                 id={`${idPrefix}-password`}
                 label={t.auth.password}
                 error={errors.errorFor('password')}
+                footer={
+                  isSignUp ? (
+                    <PasswordStrength password={password} />
+                  ) : (
+                    <a
+                      href="#/reset-password"
+                      className={`mt-1 inline-block text-[13px] leading-5 ${AUTH_LINK}`}
+                    >
+                      {t.auth.forgotPassword}
+                    </a>
+                  )
+                }
               >
             <PasswordInput
               // Remounting on a mode switch hides a revealed password again.
@@ -199,16 +211,6 @@ export default function AuthPage({ mode }) {
               value={password}
               onChange={(event) => setPassword(event.target.value)}
             />
-            {isSignUp ? (
-              <PasswordStrength password={password} />
-            ) : (
-              <a
-                href="#/reset-password"
-                className={`mt-1 inline-block text-[13px] leading-5 ${AUTH_LINK}`}
-              >
-                {t.auth.forgotPassword}
-              </a>
-            )}
           </Field>
         </div>
 

@@ -52,7 +52,8 @@ export function FieldError({ id, children }) {
   ) : null;
 }
 
-export function Field({ id, label, error, children }) {
+// `footer` goes below the error, so the message stays next to its control.
+export function Field({ id, label, error, footer, children }) {
   return (
     <div className="min-w-0">
       <label htmlFor={id} className="mb-1 block text-start text-[13px] font-medium leading-5 text-ink">
@@ -60,6 +61,7 @@ export function Field({ id, label, error, children }) {
       </label>
       {children}
       <FieldError id={id}>{error}</FieldError>
+      {footer}
     </div>
   );
 }
