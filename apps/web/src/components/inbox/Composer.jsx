@@ -7,6 +7,7 @@ export default function Composer({ state, onSend }) {
   const { t } = useLocale();
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
+  const [failed, setFailed] = useState(false);
   const isUnlocked = state === CONVERSATION_STATES.HUMAN;
   const isClosed = state === CONVERSATION_STATES.CLOSED;
 
@@ -18,11 +19,14 @@ export default function Composer({ state, onSend }) {
     }
 
     setSending(true);
+    setFailed(false);
     const result = await onSend(trimmed);
     setSending(false);
 
     if (result) {
       setText('');
+    } else {
+      setFailed(true);
     }
   }
 
@@ -42,6 +46,11 @@ export default function Composer({ state, onSend }) {
     <div className="shrink-0 border-t border-line bg-elevated px-3 py-3 sm:px-4">
       {isUnlocked ? (
         <form onSubmit={handleSubmit}>
+          {failed ? (
+            <p role="alert" className="mb-2 text-[13px] leading-5 text-error">
+              {t.inbox.composer.sendFailed}
+            </p>
+          ) : null}
           <div className="flex items-end gap-2">
             <textarea
               rows={1}

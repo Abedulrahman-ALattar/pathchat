@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CONVERSATION_STATES } from '@path-chat/shared';
 import {
   getAvailableActions,
@@ -14,9 +14,9 @@ import MessageBubble from './MessageBubble.jsx';
 import StateBadge from './StateBadge.jsx';
 
 const PRIMARY_ACTION =
-  'inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-base bg-gold px-3 text-[13px] font-semibold text-gold-ink transition-opacity hover:opacity-90 @xl:h-9 @xl:flex-none';
+  'disabled:cursor-not-allowed disabled:opacity-45 inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-base bg-gold px-3 text-[13px] font-semibold text-gold-ink transition-opacity hover:opacity-90 @xl:h-9 @xl:flex-none';
 const SECONDARY_ACTION =
-  'inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-base border border-line bg-elevated px-3 text-[13px] font-medium text-ink transition-colors hover:border-gold hover:text-gold @xl:h-9 @xl:flex-none';
+  'disabled:cursor-not-allowed disabled:opacity-45 inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-base border border-line bg-elevated px-3 text-[13px] font-medium text-ink transition-colors hover:border-gold hover:text-gold @xl:h-9 @xl:flex-none';
 
 export default function ChatPanel({
   conversation,
@@ -30,6 +30,9 @@ export default function ChatPanel({
 }) {
   const { t, locale } = useLocale();
   const scrollRef = useRef(null);
+  // Both are keyed by conversation id so they never show on another chat.
+  const [pendingId, setPendingId] = useState(null);
+  const [failedId, setFailedId] = useState(null);
 
   // Keep the newest message in view when switching chats or sending a reply.
   useEffect(() => {
@@ -48,6 +51,19 @@ export default function ChatPanel({
   const handoverReason = resolveText(conversation.handoverReason, locale);
   const isWaiting = conversation.state === CONVERSATION_STATES.WAITING_HUMAN;
   const actions = getAvailableActions(conversation.state);
+  const pending = pendingId === conversation.id;
+
+  async function runAction(action) {
+    const { id } = conversation;
+    setPendingId(id);
+    setFailedId(null);
+    const updated = await onTransition(id, action);
+    setPendingId((current) => (current === id ? null : current));
+
+    if (!updated) {
+      setFailedId(id);
+    }
+  }
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-canvas">
@@ -109,7 +125,8 @@ export default function ChatPanel({
               {actions.includes('takeOver') ? (
                 <button
                   type="button"
-                  onClick={() => onTransition(conversation.id, 'takeOver')}
+                  onClick={() => runAction('takeOver')}
+                  disabled={pending}
                   className={PRIMARY_ACTION}
                 >
                   <AgentsIcon className="size-4" />
@@ -120,7 +137,8 @@ export default function ChatPanel({
               {actions.includes('returnToBot') ? (
                 <button
                   type="button"
-                  onClick={() => onTransition(conversation.id, 'returnToBot')}
+                  onClick={() => runAction('returnToBot')}
+                  disabled={pending}
                   className={SECONDARY_ACTION}
                 >
                   <BotIcon className="size-4" />
@@ -131,7 +149,8 @@ export default function ChatPanel({
               {actions.includes('close') ? (
                 <button
                   type="button"
-                  onClick={() => onTransition(conversation.id, 'close')}
+                  onClick={() => runAction('close')}
+                  disabled={pending}
                   className={SECONDARY_ACTION}
                 >
                   <XIcon className="size-4" />
@@ -142,6 +161,16 @@ export default function ChatPanel({
           ) : null}
         </div>
       </header>
+
+      {failedId === conversation.id ? (
+        <p
+          role="alert"
+          className="flex shrink-0 items-start gap-2 border-b border-error/30 bg-error/10 px-3 py-2 text-[13px] leading-5 text-error sm:px-4"
+        >
+          <AlertIcon className="mt-0.5 size-4 shrink-0" />
+          <span>{t.inbox.actionFailed}</span>
+        </p>
+      ) : null}
 
       {isWaiting && handoverReason ? (
         <div className="flex shrink-0 items-start gap-2 border-b border-waiting/25 bg-waiting/10 px-3 py-2 text-[13px] leading-5 text-waiting sm:px-4">

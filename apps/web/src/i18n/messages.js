@@ -175,6 +175,7 @@ export const messages = {
         saveFailed: 'تعذّر حفظ التغيير. حاول مرة أخرى.',
       },
       handoverLabel: 'سبب التحويل:',
+      actionFailed: 'تعذّر تنفيذ الإجراء. حاول مرة أخرى.',
       lastMessageYou: 'أنت:',
       composer: {
         lockedBeforeTakeOver: 'استلم المحادثة أولاً للرد على العميل',
@@ -183,6 +184,7 @@ export const messages = {
         label: 'الرد على العميل',
         send: 'إرسال',
         hint: 'Enter للإرسال · Shift+Enter لسطر جديد',
+        sendFailed: 'تعذّر إرسال الرسالة. نصّك محفوظ، حاول مرة أخرى.',
       },
       empty: {
         title: 'لا توجد محادثات بعد',
@@ -565,6 +567,7 @@ export const messages = {
         saveFailed: "Couldn't save the change. Try again.",
       },
       handoverLabel: 'Handover reason:',
+      actionFailed: "Couldn't complete the action. Try again.",
       lastMessageYou: 'You:',
       composer: {
         lockedBeforeTakeOver: 'Take over the conversation first to reply',
@@ -573,6 +576,7 @@ export const messages = {
         label: 'Reply to customer',
         send: 'Send',
         hint: 'Enter to send · Shift+Enter for a new line',
+        sendFailed: "Couldn't send the message. Your text is kept, try again.",
       },
       empty: {
         title: 'No conversations yet',
