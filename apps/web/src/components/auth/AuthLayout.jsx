@@ -6,7 +6,7 @@ import { useLocale } from '../../context/LocaleContext.jsx';
 
 // 44px controls are part of the compact vertical budget that fits 1366x600.
 export const inputClass =
-  'h-11 w-full rounded-base border border-line-input bg-elevated px-3 text-sm text-ink placeholder:text-muted transition-colors focus:border-gold';
+  'h-11 w-full rounded-base border border-line-input aria-invalid:border-error bg-elevated px-3 text-sm text-ink placeholder:text-muted transition-colors focus:border-gold';
 
 // One look for every link between the signed-out pages. 600 is the heaviest
 // weight the app font loads.
@@ -24,13 +24,30 @@ const STEP_TONES = {
   agent: 'text-agent',
 };
 
-export function Field({ id, label, children }) {
+// Pressing a link or button must not blur the focused field first: its error
+// would appear, shift the layout, and the click would land on nothing.
+function keepFocus(event) {
+  if (event.target.closest('a, button, label, input[type="checkbox"]')) {
+    event.preventDefault();
+  }
+}
+
+export function FieldError({ id, children }) {
+  return children ? (
+    <p id={`${id}-error`} role="alert" className="mt-1 text-start text-xs leading-5 text-error">
+      {children}
+    </p>
+  ) : null;
+}
+
+export function Field({ id, label, error, children }) {
   return (
     <div className="min-w-0">
       <label htmlFor={id} className="mb-1 block text-start text-[13px] font-medium leading-5 text-ink">
         {label}
       </label>
       {children}
+      <FieldError id={id}>{error}</FieldError>
     </div>
   );
 }
@@ -114,7 +131,9 @@ export default function AuthLayout({ children }) {
         </div>
 
         <div className="flex flex-1 items-center justify-center px-5 pb-6 pt-1 sm:px-8 lg:px-8 lg:py-2 xl:px-12">
-          <div className="w-full max-w-[400px]">{children}</div>
+          <div className="w-full max-w-[400px]" onMouseDown={keepFocus}>
+            {children}
+          </div>
         </div>
       </section>
 

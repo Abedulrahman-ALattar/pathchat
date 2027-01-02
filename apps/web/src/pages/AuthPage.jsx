@@ -5,7 +5,14 @@ import {
   EyeOffIcon,
   GoogleIcon,
 } from '../components/icons.jsx';
-import AuthLayout, { AUTH_LINK, Field, inputClass } from '../components/auth/AuthLayout.jsx';
+import AuthLayout, {
+  AUTH_LINK,
+  Field,
+  FieldError,
+  inputClass,
+} from '../components/auth/AuthLayout.jsx';
+import { useFieldErrors } from '../auth/useFieldErrors.js';
+import { checkEmail, checkNewPassword, checkRequired } from '../auth/validation.js';
 import { useLocale } from '../context/LocaleContext.jsx';
 
 // Turn on once Google sign-in is actually connected.
@@ -69,15 +76,32 @@ export default function AuthPage({ mode }) {
 
   const isSignUp = mode === 'signup';
   const strength = useMemo(() => getPasswordStrength(password), [password]);
-  const fullNameId = `${idPrefix}-full-name`;
-  const companyNameId = `${idPrefix}-company-name`;
-  const emailId = `${idPrefix}-email`;
-  const passwordId = `${idPrefix}-password`;
-  const termsId = `${idPrefix}-terms`;
+  // Listed in screen order: submit focuses the first one with a problem.
+  const problems = {
+    ...(isSignUp
+      ? {
+          fullName: checkRequired(fullName, 'nameRequired'),
+          companyName: checkRequired(companyName, 'companyRequired'),
+        }
+      : {}),
+    email: checkEmail(email),
+    password: isSignUp
+      ? checkNewPassword(password)
+      : password
+        ? null
+        : 'passwordRequired',
+    ...(isSignUp ? { terms: termsAccepted ? null : 'termsRequired' } : {}),
+  };
+  const errors = useFieldErrors(problems, idPrefix);
+  const resetErrors = errors.reset;
 
   function handleSubmit(event) {
     event.preventDefault();
-    setNotice(true);
+    setNotice(false);
+
+    if (errors.validateAll()) {
+      setNotice(true);
+    }
   }
 
   function handleGoogle() {
@@ -89,7 +113,8 @@ export default function AuthPage({ mode }) {
     setPassword('');
     setShowPassword(false);
     setNotice(false);
-  }, [mode]);
+    resetErrors();
+  }, [mode, resetErrors]);
 
   return (
     <AuthLayout>
@@ -100,7 +125,8 @@ export default function AuthPage({ mode }) {
         {isSignUp ? t.auth.subtitleSignUp : t.auth.subtitleSignIn}
       </p>
 
-      <form className="mt-2.5" onSubmit={handleSubmit}>
+      {/* noValidate so messages follow the app language, not the browser. */}
+      <form className="mt-2.5" onSubmit={handleSubmit} noValidate>
         {GOOGLE_SIGN_IN_ENABLED ? (
           <>
             <button
@@ -124,28 +150,34 @@ export default function AuthPage({ mode }) {
           {isSignUp ? (
             // Share one row to save vertical space in the 600px height budget.
             <div className="grid grid-cols-2 gap-3">
-              <Field id={fullNameId} label={t.auth.fullName}>
+              <Field
+                id={`${idPrefix}-fullName`}
+                label={t.auth.fullName}
+                error={errors.errorFor('fullName')}
+              >
                 <input
-                  id={fullNameId}
+                  {...errors.fieldProps('fullName')}
                   name="fullName"
                   type="text"
                   autoComplete="name"
-                  required
-                  value={fullName}
+                                    value={fullName}
                   onChange={(event) => setFullName(event.target.value)}
                   placeholder={t.auth.fullNamePlaceholder}
                   className={inputClass}
                 />
               </Field>
 
-              <Field id={companyNameId} label={t.auth.companyName}>
+              <Field
+                id={`${idPrefix}-companyName`}
+                label={t.auth.companyName}
+                error={errors.errorFor('companyName')}
+              >
                 <input
-                  id={companyNameId}
+                  {...errors.fieldProps('companyName')}
                   name="companyName"
                   type="text"
                   autoComplete="organization"
-                  required
-                  value={companyName}
+                                    value={companyName}
                   onChange={(event) => setCompanyName(event.target.value)}
                   placeholder={t.auth.companyNamePlaceholder}
                   className={inputClass}
@@ -154,15 +186,18 @@ export default function AuthPage({ mode }) {
             </div>
           ) : null}
 
-          <Field id={emailId} label={t.auth.email}>
+          <Field
+                id={`${idPrefix}-email`}
+                label={t.auth.email}
+                error={errors.errorFor('email')}
+              >
             <input
-              id={emailId}
+              {...errors.fieldProps('email')}
               name="email"
               type="email"
               inputMode="email"
               autoComplete="email"
-              required
-              dir="ltr"
+                            dir="ltr"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               placeholder={t.auth.emailPlaceholder}
@@ -170,16 +205,18 @@ export default function AuthPage({ mode }) {
             />
           </Field>
 
-          <Field id={passwordId} label={t.auth.password}>
+          <Field
+                id={`${idPrefix}-password`}
+                label={t.auth.password}
+                error={errors.errorFor('password')}
+              >
             <div className="relative" dir="ltr">
               <input
-                id={passwordId}
+                {...errors.fieldProps('password')}
                 name="password"
                 type={showPassword ? 'text' : 'password'}
                 autoComplete={isSignUp ? 'new-password' : 'current-password'}
-                required
-                minLength={isSignUp ? 8 : undefined}
-                dir="ltr"
+                                dir="ltr"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
                 className={`${inputClass} pe-11`}
@@ -213,25 +250,24 @@ export default function AuthPage({ mode }) {
 
         {isSignUp ? (
           <label
-            htmlFor={termsId}
+            htmlFor={`${idPrefix}-terms`}
             className="mt-2 flex cursor-pointer items-start gap-2.5 text-start text-[13px] leading-5 text-muted"
           >
             <input
-              id={termsId}
+              {...errors.fieldProps('terms')}
               name="terms"
               type="checkbox"
               checked={termsAccepted}
               onChange={(event) => setTermsAccepted(event.target.checked)}
-              required
-              className="mt-0.5 size-4 shrink-0 accent-gold"
+                            className="mt-0.5 size-4 shrink-0 accent-gold"
             />
             <span>{t.auth.terms}</span>
           </label>
         ) : null}
+        <FieldError id={`${idPrefix}-terms`}>{errors.errorFor('terms')}</FieldError>
 
         <button
           type="submit"
-          disabled={isSignUp && !termsAccepted}
           className="mt-2 flex h-11 w-full items-center justify-center rounded-base bg-gold px-4 text-sm font-semibold text-gold-ink transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-45"
         >
           {isSignUp ? t.auth.submitSignUp : t.auth.submitSignIn}

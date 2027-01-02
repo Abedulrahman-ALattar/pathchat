@@ -1,24 +1,20 @@
-import { useId, useRef, useState } from 'react';
+import { useId, useState } from 'react';
 import { createAuthAdapter, readResetPreview } from '../auth/authAdapter.js';
+import { useFieldErrors } from '../auth/useFieldErrors.js';
+import { checkEmail } from '../auth/validation.js';
 import AuthLayout, { AUTH_LINK, Field, inputClass } from '../components/auth/AuthLayout.jsx';
 import { AlertIcon, CheckIcon } from '../components/icons.jsx';
 import { useLocale } from '../context/LocaleContext.jsx';
 
-// Deliberately loose: the server has the final say on whether an address works.
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 export default function ResetPasswordPage() {
   const { t } = useLocale();
   const id = useId();
-  const emailId = `${id}-email`;
-  const errorId = `${id}-email-error`;
-  const inputRef = useRef(null);
   const [adapter] = useState(() => createAuthAdapter({ mode: readResetPreview() }));
   const [email, setEmail] = useState('');
-  const [invalid, setInvalid] = useState(null);
   const [status, setStatus] = useState('idle');
   const copy = t.auth.reset;
   const sending = status === 'sending';
+  const errors = useFieldErrors({ email: checkEmail(email) }, id);
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -27,20 +23,15 @@ export default function ResetPasswordPage() {
       return;
     }
 
-    const value = email.trim();
-    const problem = !value ? 'required' : !EMAIL_PATTERN.test(value) ? 'invalid' : null;
-    setInvalid(problem);
-
-    if (problem) {
+    if (!errors.validateAll()) {
       setStatus('idle');
-      inputRef.current?.focus();
       return;
     }
 
     setStatus('sending');
 
     try {
-      await adapter.requestPasswordReset(value);
+      await adapter.requestPasswordReset(email.trim());
       setStatus('sent');
     } catch {
       setStatus('error');
@@ -68,10 +59,9 @@ export default function ResetPasswordPage() {
       ) : (
         // noValidate so the messages follow the app language, not the browser's.
         <form className="mt-4" onSubmit={handleSubmit} noValidate>
-          <Field id={emailId} label={t.auth.email}>
+          <Field id={`${id}-email`} label={t.auth.email} error={errors.errorFor('email')}>
             <input
-              ref={inputRef}
-              id={emailId}
+              {...errors.fieldProps('email')}
               name="email"
               type="email"
               inputMode="email"
@@ -79,20 +69,10 @@ export default function ResetPasswordPage() {
               dir="ltr"
               autoFocus
               value={email}
-              onChange={(event) => {
-                setEmail(event.target.value);
-                setInvalid(null);
-              }}
+              onChange={(event) => setEmail(event.target.value)}
               placeholder={t.auth.emailPlaceholder}
-              aria-invalid={invalid ? true : undefined}
-              aria-describedby={invalid ? errorId : undefined}
-              className={`${inputClass} ${invalid ? 'border-error/70' : ''}`}
+              className={inputClass}
             />
-            {invalid ? (
-              <p id={errorId} role="alert" className="mt-1 text-xs leading-5 text-error">
-                {copy.validation[invalid]}
-              </p>
-            ) : null}
           </Field>
 
           {status === 'error' ? (

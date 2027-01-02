@@ -60,6 +60,17 @@ export const messages = {
       notWired: 'المصادقة غير موصولة بعد في هذه المرحلة.',
       unavailable: 'تعذّر إكمال الطلب الآن. هذه الخدمة غير متاحة بعد، حاول لاحقًا.',
       forgotPassword: 'نسيت كلمة المرور؟',
+      errors: {
+        nameRequired: 'أدخل اسمك الكامل.',
+        companyRequired: 'أدخل اسم الشركة.',
+        emailRequired: 'أدخل بريدك الإلكتروني.',
+        emailInvalid: 'أدخل بريدًا إلكترونيًا صحيحًا.',
+        passwordRequired: 'أدخل كلمة المرور.',
+        passwordShort: 'كلمة المرور أقصر من 8 أحرف.',
+        confirmRequired: 'أعد كتابة كلمة المرور.',
+        passwordMismatch: 'كلمتا المرور غير متطابقتين.',
+        termsRequired: 'يجب الموافقة على الشروط للمتابعة.',
+      },
       reset: {
         title: 'استعادة كلمة المرور',
         subtitle: 'أدخل بريدك الإلكتروني وسنرسل لك رابط إعادة التعيين.',
@@ -69,10 +80,6 @@ export const messages = {
         notWired: 'الإرسال الفعلي غير موصول بعد في هذه المرحلة.',
         failed: 'تعذّر إرسال الطلب. تحقق من اتصالك وحاول مرة أخرى.',
         back: 'العودة إلى تسجيل الدخول',
-        validation: {
-          required: 'أدخل بريدك الإلكتروني.',
-          invalid: 'أدخل بريدًا إلكترونيًا صحيحًا.',
-        },
       },
       previewShell: 'معاينة هيكل التطبيق',
       brand: {
@@ -459,6 +466,17 @@ export const messages = {
       notWired: "Authentication isn't connected yet in this phase.",
       unavailable: "We couldn't complete your request. This service isn't available yet, please try again later.",
       forgotPassword: 'Forgot password?',
+      errors: {
+        nameRequired: 'Enter your full name.',
+        companyRequired: 'Enter your company name.',
+        emailRequired: 'Enter your email.',
+        emailInvalid: 'Enter a valid email address.',
+        passwordRequired: 'Enter your password.',
+        passwordShort: 'The password is shorter than 8 characters.',
+        confirmRequired: 'Enter the password again.',
+        passwordMismatch: 'The passwords do not match.',
+        termsRequired: 'Accept the terms to continue.',
+      },
       reset: {
         title: 'Reset your password',
         subtitle: "Enter your email and we'll send you a reset link.",
@@ -468,10 +486,6 @@ export const messages = {
         notWired: "Sending isn't connected yet in this phase.",
         failed: "Couldn't send the request. Check your connection and try again.",
         back: 'Back to sign in',
-        validation: {
-          required: 'Enter your email.',
-          invalid: 'Enter a valid email address.',
-        },
       },
       previewShell: 'Preview the app shell',
       brand: {
