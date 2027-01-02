@@ -291,6 +291,12 @@ export const messages = {
       },
     },
     flow: {
+      loading: 'جارٍ تحميل المسار...',
+      error: {
+        title: 'تعذّر تحميل المسار',
+        body: 'حدث خطأ أثناء فتح منشئ المسارات. حاول مرة أخرى.',
+        retry: 'إعادة المحاولة',
+      },
       toolbar: {
         draft: 'مسودة',
         published: 'منشور',
@@ -684,6 +690,12 @@ export const messages = {
       },
     },
     flow: {
+      loading: 'Loading flow...',
+      error: {
+        title: "Couldn't load the flow",
+        body: 'Something went wrong while opening the flow builder. Please try again.',
+        retry: 'Retry',
+      },
       toolbar: {
         draft: 'Draft',
         published: 'Published',

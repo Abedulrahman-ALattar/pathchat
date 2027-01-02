@@ -5,6 +5,7 @@ import { useFlowBuilder } from '../flow-builder/useFlowBuilder.js';
 import { validateFlow } from '../flow-builder/validation.js';
 import FlowToolbar from '../flow-builder/FlowToolbar.jsx';
 import FlowCanvas from '../flow-builder/FlowCanvas.jsx';
+import { FlowErrorState, FlowSkeleton } from '../flow-builder/FlowStates.jsx';
 import NodeInspector from '../flow-builder/NodeInspector.jsx';
 import TestChatModal from '../flow-builder/TestChatModal.jsx';
 import ValidationPanel from '../flow-builder/ValidationPanel.jsx';
@@ -55,6 +56,15 @@ function FlowWorkspace() {
     () => new Set(showValidation ? issues.map((issue) => issue.nodeId).filter(Boolean) : []),
     [issues, showValidation],
   );
+
+  // The canvas mounts only with data, so its initial fitView sees every node.
+  if (flow.status === 'loading') {
+    return <FlowSkeleton />;
+  }
+
+  if (flow.status === 'error') {
+    return <FlowErrorState onRetry={flow.retry} />;
+  }
 
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-canvas">
