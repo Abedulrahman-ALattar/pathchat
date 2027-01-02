@@ -7,6 +7,7 @@ import {
   readChannelsPreview,
   sortChannels,
 } from './model.js';
+import { applyMockSync, createMockTemplates } from './templates.js';
 
 export { CHANNELS_PREVIEW_MODES, readChannelsPreview };
 
@@ -16,6 +17,8 @@ const DELAYS = Object.freeze({
   connect: 650,
   test: 650,
   disconnect: 380,
+  templates: 300,
+  sync: 900,
 });
 
 const FAILED_CONNECT_REASON = Object.freeze({
@@ -65,6 +68,19 @@ function hasRequiredCredentials(type, credentials) {
 // discarded after each call; only non-secret channel metadata is kept in memory.
 export function createChannelsAdapter({ mode = 'ready', now = Date.now() } = {}) {
   let store = mode === 'empty' ? [] : createMockChannels(now);
+
+  let templates = createMockTemplates(now);
+
+  async function fetchTemplates() {
+    await wait(DELAYS.templates);
+    return templates.map((template) => ({ ...template }));
+  }
+
+  async function syncTemplates() {
+    await wait(DELAYS.sync);
+    templates = applyMockSync(templates);
+    return templates.map((template) => ({ ...template }));
+  }
 
   async function fetchChannels({ retry = false } = {}) {
     if (mode === 'loading') {
@@ -215,5 +231,7 @@ export function createChannelsAdapter({ mode = 'ready', now = Date.now() } = {})
     connect,
     testConnection,
     disconnect,
+    fetchTemplates,
+    syncTemplates,
   };
 }
