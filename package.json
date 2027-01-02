@@ -13,6 +13,6 @@
     "start:api": "npm run start --workspace @path-chat/api"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   }
 }
