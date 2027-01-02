@@ -5,7 +5,7 @@ import {
   EyeOffIcon,
   GoogleIcon,
 } from '../components/icons.jsx';
-import AuthLayout, { Field, inputClass } from '../components/auth/AuthLayout.jsx';
+import AuthLayout, { AUTH_LINK, Field, inputClass } from '../components/auth/AuthLayout.jsx';
 import { useLocale } from '../context/LocaleContext.jsx';
 
 // Turn on once Google sign-in is actually connected.
@@ -203,7 +203,7 @@ export default function AuthPage({ mode }) {
             ) : (
               <a
                 href="#/reset-password"
-                className="mt-1 inline-block text-[13px] leading-5 text-gold underline-offset-4 hover:underline"
+                className={`mt-1 inline-block text-[13px] leading-5 ${AUTH_LINK}`}
               >
                 {t.auth.forgotPassword}
               </a>
@@ -249,7 +249,7 @@ export default function AuthPage({ mode }) {
         {isSignUp ? t.auth.haveAccount : t.auth.noAccount}{' '}
         <a
           href={isSignUp ? '#/signin' : '#/signup'}
-          className="font-medium text-gold underline-offset-4 hover:underline"
+          className={AUTH_LINK}
         >
           {isSignUp ? t.auth.switchToSignIn : t.auth.switchToSignUp}
         </a>

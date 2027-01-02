@@ -1,13 +1,11 @@
 import { useId, useRef, useState } from 'react';
 import { createAuthAdapter, readResetPreview } from '../auth/authAdapter.js';
-import AuthLayout, { Field, inputClass } from '../components/auth/AuthLayout.jsx';
+import AuthLayout, { AUTH_LINK, Field, inputClass } from '../components/auth/AuthLayout.jsx';
 import { AlertIcon, CheckIcon } from '../components/icons.jsx';
 import { useLocale } from '../context/LocaleContext.jsx';
 
 // Deliberately loose: the server has the final say on whether an address works.
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-const LINK = 'font-medium text-gold underline-offset-4 hover:underline';
 
 export default function ResetPasswordPage() {
   const { t } = useLocale();
@@ -118,7 +116,7 @@ export default function ResetPasswordPage() {
       )}
 
       <p className="mt-3 text-center text-[13px] leading-5">
-        <a href="#/signin" className={LINK}>
+        <a href="#/signin" className={AUTH_LINK}>
           {copy.back}
         </a>
       </p>

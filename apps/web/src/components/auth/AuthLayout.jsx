@@ -8,6 +8,10 @@ import { useLocale } from '../../context/LocaleContext.jsx';
 export const inputClass =
   'h-11 w-full rounded-base border border-line-input bg-elevated px-3 text-sm text-ink placeholder:text-muted transition-colors focus:border-gold';
 
+// One look for every link between the signed-out pages. 600 is the heaviest
+// weight the app font loads.
+export const AUTH_LINK = 'font-semibold text-gold underline-offset-4 hover:underline';
+
 const STEP_ICONS = {
   customer: UserIcon,
   bot: BotIcon,
