@@ -10,7 +10,8 @@
     "dev:web": "npm run dev --workspace @path-chat/web",
     "dev:api": "npm run dev --workspace @path-chat/api",
     "build": "npm run build --workspaces --if-present",
-    "start:api": "npm run start --workspace @path-chat/api"
+    "start:api": "npm run start --workspace @path-chat/api",
+    "check:db": "npm run check:db --workspace @path-chat/api"
   },
   "engines": {
     "node": ">=22"
