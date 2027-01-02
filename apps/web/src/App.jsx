@@ -92,9 +92,17 @@ function Router() {
     }
   }, [route]);
 
-  // Someone already signed in has no use for the sign-up and sign-in forms.
+  // The app pages need a session, and someone already signed in has no use for
+  // the sign-up and sign-in forms. This only guides the user: the data itself is
+  // protected by the API and the database.
   const guestOnly = route === 'signup' || route === 'signin';
-  const redirect = status === 'signedIn' && guestOnly ? '#/app' : null;
+  let redirect = null;
+
+  if (status === 'signedOut' && route === 'app') {
+    redirect = '#/signin';
+  } else if (status === 'signedIn' && guestOnly) {
+    redirect = '#/app';
+  }
 
   useEffect(() => {
     if (redirect) {
