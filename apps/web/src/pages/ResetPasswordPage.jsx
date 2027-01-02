@@ -1,8 +1,14 @@
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { createAuthAdapter, readResetPreview } from '../auth/authAdapter.js';
 import { useFieldErrors } from '../auth/useFieldErrors.js';
 import { checkEmail } from '../auth/validation.js';
-import AuthLayout, { AUTH_LINK, Field, inputClass } from '../components/auth/AuthLayout.jsx';
+import AuthLayout, {
+  AUTH_LINK,
+  Field,
+  inputClass,
+  Spinner,
+  SUBMIT_BUTTON,
+} from '../components/auth/AuthLayout.jsx';
 import { AlertIcon, CheckIcon } from '../components/icons.jsx';
 import { useLocale } from '../context/LocaleContext.jsx';
 
@@ -14,12 +20,14 @@ export default function ResetPasswordPage() {
   const [status, setStatus] = useState('idle');
   const copy = t.auth.reset;
   const sending = status === 'sending';
+  // Guards against a second submit arriving before `sending` has rendered.
+  const pendingRef = useRef(false);
   const errors = useFieldErrors({ email: checkEmail(email) }, id);
 
   async function handleSubmit(event) {
     event.preventDefault();
 
-    if (sending) {
+    if (pendingRef.current) {
       return;
     }
 
@@ -28,6 +36,7 @@ export default function ResetPasswordPage() {
       return;
     }
 
+    pendingRef.current = true;
     setStatus('sending');
 
     try {
@@ -35,6 +44,8 @@ export default function ResetPasswordPage() {
       setStatus('sent');
     } catch {
       setStatus('error');
+    } finally {
+      pendingRef.current = false;
     }
   }
 
@@ -88,8 +99,10 @@ export default function ResetPasswordPage() {
           <button
             type="submit"
             disabled={sending}
-            className="mt-3 flex h-11 w-full items-center justify-center rounded-base bg-gold px-4 text-sm font-semibold text-gold-ink transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-45"
+            aria-busy={sending || undefined}
+            className={SUBMIT_BUTTON}
           >
+            {sending ? <Spinner /> : null}
             {sending ? copy.sending : copy.submit}
           </button>
         </form>

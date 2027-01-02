@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   ArrowForwardIcon,
   EyeIcon,
@@ -10,7 +10,10 @@ import AuthLayout, {
   Field,
   FieldError,
   inputClass,
+  Spinner,
+  SUBMIT_BUTTON,
 } from '../components/auth/AuthLayout.jsx';
+import { createAuthAdapter } from '../auth/authAdapter.js';
 import { useFieldErrors } from '../auth/useFieldErrors.js';
 import { checkEmail, checkNewPassword, checkRequired } from '../auth/validation.js';
 import { useLocale } from '../context/LocaleContext.jsx';
@@ -73,6 +76,11 @@ export default function AuthPage({ mode }) {
   const [showPassword, setShowPassword] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [notice, setNotice] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [adapter] = useState(() => createAuthAdapter());
+  // A ref, because a second submit can arrive before `sending` has rendered.
+  // It also lets a mode switch discard the answer to the form that was left.
+  const requestRef = useRef(null);
 
   const isSignUp = mode === 'signup';
   const strength = useMemo(() => getPasswordStrength(password), [password]);
@@ -95,11 +103,27 @@ export default function AuthPage({ mode }) {
   const errors = useFieldErrors(problems, idPrefix);
   const resetErrors = errors.reset;
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
+
+    if (requestRef.current) {
+      return;
+    }
+
     setNotice(false);
 
-    if (errors.validateAll()) {
+    if (!errors.validateAll()) {
+      return;
+    }
+
+    const request = Symbol('auth');
+    requestRef.current = request;
+    setSending(true);
+    await (isSignUp ? adapter.signUp() : adapter.signIn());
+
+    if (requestRef.current === request) {
+      requestRef.current = null;
+      setSending(false);
       setNotice(true);
     }
   }
@@ -114,6 +138,8 @@ export default function AuthPage({ mode }) {
     setShowPassword(false);
     setNotice(false);
     resetErrors();
+    requestRef.current = null;
+    setSending(false);
   }, [mode, resetErrors]);
 
   return (
@@ -268,9 +294,12 @@ export default function AuthPage({ mode }) {
 
         <button
           type="submit"
-          className="mt-2 flex h-11 w-full items-center justify-center rounded-base bg-gold px-4 text-sm font-semibold text-gold-ink transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-45"
+          disabled={sending}
+          aria-busy={sending || undefined}
+          className={SUBMIT_BUTTON}
         >
-          {isSignUp ? t.auth.submitSignUp : t.auth.submitSignIn}
+          {sending ? <Spinner /> : null}
+          {sending ? t.auth.working : isSignUp ? t.auth.submitSignUp : t.auth.submitSignIn}
         </button>
 
         {notice ? (

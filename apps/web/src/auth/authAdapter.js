@@ -17,10 +17,10 @@ function wait(ms) {
   });
 }
 
-// Mock adapter until Supabase sends real mail. It resolves the same way for every
-// address: a response must never show whether an account exists.
+// Mock adapter until Supabase Auth is wired. Every call resolves the same way for
+// every address: a response must never show whether an account exists.
 export function createAuthAdapter({ mode = 'ready' } = {}) {
-  async function requestPasswordReset() {
+  async function respond() {
     if (mode === 'loading') {
       return new Promise(() => {});
     }
@@ -28,9 +28,9 @@ export function createAuthAdapter({ mode = 'ready' } = {}) {
     await wait(700);
 
     if (mode === 'error') {
-      throw new Error('RESET_PREVIEW_ERROR');
+      throw new Error('AUTH_PREVIEW_ERROR');
     }
   }
 
-  return { requestPasswordReset };
+  return { signIn: respond, signUp: respond, requestPasswordReset: respond };
 }

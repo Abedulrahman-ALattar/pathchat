@@ -60,6 +60,7 @@ export const messages = {
       notWired: 'المصادقة غير موصولة بعد في هذه المرحلة.',
       unavailable: 'تعذّر إكمال الطلب الآن. هذه الخدمة غير متاحة بعد، حاول لاحقًا.',
       forgotPassword: 'نسيت كلمة المرور؟',
+      working: 'جارٍ التحقق...',
       errors: {
         nameRequired: 'أدخل اسمك الكامل.',
         companyRequired: 'أدخل اسم الشركة.',
@@ -466,6 +467,7 @@ export const messages = {
       notWired: "Authentication isn't connected yet in this phase.",
       unavailable: "We couldn't complete your request. This service isn't available yet, please try again later.",
       forgotPassword: 'Forgot password?',
+      working: 'Please wait...',
       errors: {
         nameRequired: 'Enter your full name.',
         companyRequired: 'Enter your company name.',

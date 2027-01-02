@@ -12,6 +12,18 @@ export const inputClass =
 // weight the app font loads.
 export const AUTH_LINK = 'font-semibold text-gold underline-offset-4 hover:underline';
 
+export const SUBMIT_BUTTON =
+  'flex h-11 w-full items-center justify-center gap-2 rounded-base bg-gold px-4 text-sm font-semibold text-gold-ink transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-45 mt-2';
+
+export function Spinner() {
+  return (
+    <span
+      aria-hidden="true"
+      className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none"
+    />
+  );
+}
+
 const STEP_ICONS = {
   customer: UserIcon,
   bot: BotIcon,
