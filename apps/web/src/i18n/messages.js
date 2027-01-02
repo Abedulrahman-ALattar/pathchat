@@ -58,6 +58,21 @@ export const messages = {
       switchToSignIn: 'تسجيل الدخول',
       switchToSignUp: 'إنشاء حساب',
       notWired: 'المصادقة غير موصولة بعد في هذه المرحلة.',
+      forgotPassword: 'نسيت كلمة المرور؟',
+      reset: {
+        title: 'استعادة كلمة المرور',
+        subtitle: 'أدخل بريدك الإلكتروني وسنرسل لك رابط إعادة التعيين.',
+        submit: 'إرسال الرابط',
+        sending: 'جارٍ الإرسال...',
+        sent: 'إذا كان هناك حساب مرتبط بهذا البريد، فستصلك رسالة تحتوي على رابط إعادة التعيين.',
+        notWired: 'الإرسال الفعلي غير موصول بعد في هذه المرحلة.',
+        failed: 'تعذّر إرسال الطلب. تحقق من اتصالك وحاول مرة أخرى.',
+        back: 'العودة إلى تسجيل الدخول',
+        validation: {
+          required: 'أدخل بريدك الإلكتروني.',
+          invalid: 'أدخل بريدًا إلكترونيًا صحيحًا.',
+        },
+      },
       previewShell: 'معاينة هيكل التطبيق',
       brand: {
         headline: 'كل محادثة تصل إلى الإنسان المناسب.',
@@ -433,6 +448,21 @@ export const messages = {
       switchToSignIn: 'Sign in',
       switchToSignUp: 'Create account',
       notWired: "Authentication isn't connected yet in this phase.",
+      forgotPassword: 'Forgot password?',
+      reset: {
+        title: 'Reset your password',
+        subtitle: "Enter your email and we'll send you a reset link.",
+        submit: 'Send link',
+        sending: 'Sending...',
+        sent: 'If an account exists for this email, you will receive a message with a reset link.',
+        notWired: "Sending isn't connected yet in this phase.",
+        failed: "Couldn't send the request. Check your connection and try again.",
+        back: 'Back to sign in',
+        validation: {
+          required: 'Enter your email.',
+          invalid: 'Enter a valid email address.',
+        },
+      },
       previewShell: 'Preview the app shell',
       brand: {
         headline: 'Every conversation reaches the right person.',

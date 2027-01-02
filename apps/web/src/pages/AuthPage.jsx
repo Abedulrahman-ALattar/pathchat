@@ -56,7 +56,10 @@ function PasswordStrength({ strength }) {
 export default function AuthPage() {
   const { t } = useLocale();
   const idPrefix = useId();
-  const [mode, setMode] = useState('signup');
+  // "#/signin" is where the reset page links back to.
+  const [mode, setMode] = useState(() =>
+    window.location.hash.startsWith('#/signin') ? 'signin' : 'signup',
+  );
   const [fullName, setFullName] = useState('');
   const [companyName, setCompanyName] = useState('');
   const [email, setEmail] = useState('');
@@ -191,7 +194,16 @@ export default function AuthPage() {
                 )}
               </button>
             </div>
-            {isSignUp ? <PasswordStrength strength={strength} /> : null}
+            {isSignUp ? (
+              <PasswordStrength strength={strength} />
+            ) : (
+              <a
+                href="#/reset-password"
+                className="mt-1 inline-block text-[13px] leading-5 text-gold underline-offset-4 hover:underline"
+              >
+                {t.auth.forgotPassword}
+              </a>
+            )}
           </Field>
         </div>
 

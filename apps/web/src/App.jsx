@@ -6,6 +6,7 @@ import AuthPage from './pages/AuthPage.jsx';
 import ChannelsPage from './pages/ChannelsPage.jsx';
 import FlowPage from './pages/FlowPage.jsx';
 import InboxPage from './pages/InboxPage.jsx';
+import ResetPasswordPage from './pages/ResetPasswordPage.jsx';
 import ShellHome from './pages/ShellHome.jsx';
 
 const SECTION_KEYS = new Set([
@@ -18,6 +19,10 @@ const SECTION_KEYS = new Set([
 ]);
 
 function readRoute() {
+  if (window.location.hash.startsWith('#/reset-password')) {
+    return 'reset';
+  }
+
   return window.location.hash.startsWith('#/app') ? 'app' : 'auth';
 }
 
@@ -112,7 +117,7 @@ function FoundationPreview() {
     );
   }
 
-  return <AuthPage />;
+  return route === 'reset' ? <ResetPasswordPage /> : <AuthPage />;
 }
 
 export default function App() {
