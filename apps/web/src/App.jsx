@@ -87,7 +87,8 @@ function Router() {
   // Give an empty or unknown hash its real URL. Replacing instead of pushing
   // keeps the Back button from bouncing straight back here.
   useEffect(() => {
-    if (route === 'signup' && !window.location.hash.startsWith('#/signup')) {
+    // The address is read again: an email link may have changed it since `route` was set.
+    if (route === 'signup' && readRoute() === 'signup' && !window.location.hash.startsWith('#/signup')) {
       window.history.replaceState(null, '', '#/signup');
     }
   }, [route]);
